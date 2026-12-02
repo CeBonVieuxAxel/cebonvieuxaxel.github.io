@@ -1,1535 +1,1155 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark scroll-smooth">
+<html lang="fr" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AZOT — Le web, sans le bruit.</title>
+  <title>Azot Browser v1.1 — Moins de RAM. Plus de contrôle.</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            obsidian: {
-              950: '#050506',
-              900: '#09090B',
-              800: '#111114',
-              700: '#18181D',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    :root {
-      --bg-base: #060607;
-      --surface-glass: rgba(255, 255, 255, 0.035);
-      --surface-glass-hover: rgba(255, 255, 255, 0.065);
-      --border-subtle: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.18);
-      --accent-color: #FFFFFF;
-      --accent-glow: rgba(255, 255, 255, 0.14);
-      --accent-rgb: 255, 255, 255;
-      --preview-bg: #08080A;
-      --preview-sidebar: #0B0B0D;
-      --preview-accent: #FFFFFF;
+    /* ==========================================================================
+       DESIGN TOKENS & THÈMES SYNCHRONISÉS (SITE + PREVIEW 3D AZOT)
+       ========================================================================== */
+    :root, [data-theme="obsidian"] {
+      --site-bg: #050507;
+      --site-surface: #0b0b0f;
+      --site-card: #101016;
+      --site-border: #20202a;
+      --site-border-strong: #3c3c4e;
+      --site-ink: #fafafa;
+      --site-muted: #8a8a9c;
+      --site-accent: #ffffff;
+      --site-accent-ink: #050507;
+      --badge-ok: #10b981;
+      --mesh-rgb: 255, 255, 255;
+      --glow-color: rgba(255, 255, 255, 0.12);
     }
 
-    * {
-      box-sizing: border-box;
-      user-select: none;
+    [data-theme="paper"] {
+      --site-bg: #f4f5f8;
+      --site-surface: #ffffff;
+      --site-card: #ffffff;
+      --site-border: #d8dce6;
+      --site-border-strong: #98a2b3;
+      --site-ink: #09090b;
+      --site-muted: #52525b;
+      --site-accent: #09090b;
+      --site-accent-ink: #ffffff;
+      --badge-ok: #059669;
+      --mesh-rgb: 9, 9, 11;
+      --glow-color: rgba(9, 9, 11, 0.08);
     }
 
-    input {
-      user-select: text;
+    [data-theme="cobalt"] {
+      --site-bg: #050a17;
+      --site-surface: #0b132b;
+      --site-card: #101c3d;
+      --site-border: #1d2f5e;
+      --site-border-strong: #3b5998;
+      --site-ink: #f0f5ff;
+      --site-muted: #8da2d4;
+      --site-accent: #38bdf8;
+      --site-accent-ink: #050a17;
+      --badge-ok: #34d399;
+      --mesh-rgb: 56, 189, 248;
+      --glow-color: rgba(56, 189, 248, 0.16);
     }
 
+    [data-theme="rose"] {
+      --site-bg: #fdf2f6;
+      --site-surface: #ffffff;
+      --site-card: #fff8fb;
+      --site-border: #f3c1d4;
+      --site-border-strong: #e18aaa;
+      --site-ink: #1f1218;
+      --site-muted: #7c5264;
+      --site-accent: #db2777;
+      --site-accent-ink: #ffffff;
+      --badge-ok: #059669;
+      --mesh-rgb: 219, 39, 119;
+      --glow-color: rgba(219, 39, 119, 0.14);
+    }
+
+    [data-theme="emerald"] {
+      --site-bg: #040d09;
+      --site-surface: #081711;
+      --site-card: #0d2219;
+      --site-border: #193c2e;
+      --site-border-strong: #2d6a52;
+      --site-ink: #ecfdf5;
+      --site-muted: #7ab39b;
+      --site-accent: #10b981;
+      --site-accent-ink: #040d09;
+      --badge-ok: #34d399;
+      --mesh-rgb: 16, 185, 129;
+      --glow-color: rgba(16, 185, 129, 0.16);
+    }
+
+    [data-theme="amber"] {
+      --site-bg: #0c0905;
+      --site-surface: #140f08;
+      --site-card: #1d160c;
+      --site-border: #362817;
+      --site-border-strong: #634929;
+      --site-ink: #fffbeb;
+      --site-muted: #b59b78;
+      --site-accent: #f59e0b;
+      --site-accent-ink: #0c0905;
+      --badge-ok: #10b981;
+      --mesh-rgb: 245, 158, 11;
+      --glow-color: rgba(245, 158, 11, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--site-bg);
+      color: var(--site-ink);
+      font-family: 'Inter', -apple-system, sans-serif;
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+    }
     body {
-      background-color: var(--bg-base);
-      color: #F4F4F6;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: hidden;
       margin: 0;
-      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-x: hidden;
+      background: var(--site-bg);
     }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
 
-    /* Canvases de fond : lignes topographiques + scène 3D Three.js */
-    #topo-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.55;
-    }
-
-    #three-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    /* Lueur radiale organique monochrome */
-    .ambient-glow {
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(circle at 68% 46%, rgba(var(--accent-rgb), 0.11) 0%, rgba(var(--accent-rgb), 0.025) 36%, transparent 68%),
-        radial-gradient(circle at 18% 25%, rgba(var(--accent-rgb), 0.05) 0%, transparent 50%);
-      pointer-events: none;
-      z-index: 0;
-      transition: background 0.5s ease;
-    }
-
-    /* Surfaces Glassmorphism */
-    .glass-pill {
-      background: rgba(14, 14, 17, 0.65);
-      backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    .glass-card {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
-      backdrop-filter: blur(24px) saturate(130%);
-      -webkit-backdrop-filter: blur(24px) saturate(130%);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, background 0.35s ease;
-    }
-
-    .glass-card:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-4px);
-    }
-
-    /* Mockup 3D en perspective identique à l'image */
-    .browser-stage {
-      perspective: 1650px;
+    /* ==========================================================================
+       CONTENEUR 3D INTERACTIF DE LA PREVIEW AZOT
+       ========================================================================== */
+    .stage-3d {
+      perspective: 1500px;
       transform-style: preserve-3d;
     }
-
-    .browser-3d-frame {
-      position: relative;
-      transform: rotateY(-17deg) rotateX(6deg) rotateZ(-2.2deg);
+    .azot-3d-window {
       transform-style: preserve-3d;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
-      border-radius: 18px;
-      background: var(--preview-bg);
+      transform: rotateY(-9deg) rotateX(4deg);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.35s ease;
       box-shadow:
-        10px 14px 0px -1px rgba(175, 178, 186, 0.28),
-        11px 15px 0px 0px rgba(255, 255, 255, 0.16),
-        -1px -1px 0px 0px rgba(255, 255, 255, 0.22),
-        0 45px 100px rgba(0, 0, 0, 0.9),
-        0 0 80px rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+        -24px 32px 70px rgba(0, 0, 0, 0.55),
+        0 0 0 1px var(--site-border-strong),
+        0 0 60px var(--glow-color);
+    }
+    .azot-3d-window.flat-mode {
+      transform: rotateY(0deg) rotateX(0deg) !important;
+    }
+    .specular-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: 18px;
+      background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255,255,255,0.11), transparent 58%);
+      z-index: 30;
+      transition: opacity 0.3s ease;
+    }
+
+    /* ==========================================================================
+       RÉPLIQUE FIDÈLE DE L'UI AZOT BROWSER (SANS ALTÉRATION)
+       ========================================================================== */
+    .azot-ui-btn {
+      background: var(--site-card);
+      border: 1px solid var(--site-border);
+      color: var(--site-ink);
+      border-radius: 9px;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    .azot-ui-btn:hover {
+      border-color: var(--site-border-strong);
+      transform: translateY(-1px);
+    }
+    .azot-ui-btn:active { transform: scale(0.95); }
+
+    .azot-tab-pill {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      border: 1px solid var(--site-border-strong);
+      background: var(--site-card);
+      color: var(--site-ink);
+      font-weight: 600;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .azot-tab-inactive {
+      border-color: transparent;
+      background: transparent;
+      color: var(--site-muted);
+      font-weight: 500;
+    }
+    .azot-tab-inactive:hover {
+      color: var(--site-ink);
+      background: var(--site-card);
+    }
+
+    @keyframes packetFlow {
+      0% { left: 0%; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 100%; opacity: 0; }
+    }
+    .tunnel-dot {
+      position: absolute;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--badge-ok);
+      box-shadow: 0 0 8px var(--badge-ok);
+      transform: translate(-50%, -50%);
+      animation: packetFlow 1.4s linear infinite;
+    }
+
+    /* ==========================================================================
+       ANIMATIONS AU SCROLL (CHORÉGRAPHIE ANTHROPIC-STYLE)
+       ========================================================================== */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(34px) scale(0.985);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .ram-bar-fill {
+      width: 0%;
+      transition: width 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Section finale monumentale pilotée par le scroll */
+    #anthropic-finale {
+      position: relative;
+      min-height: 155vh;
+    }
+    .finale-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
     }
-
-    @media (max-width: 1024px) {
-      .browser-3d-frame {
-        transform: rotateY(-6deg) rotateX(3deg) rotateZ(-0.8deg);
-      }
+    .finale-halo {
+      position: absolute;
+      width: 620px;
+      height: 620px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow-color) 0%, transparent 68%);
+      pointer-events: none;
+      transform: scale(var(--halo-scale, 0.6));
+      opacity: var(--halo-opacity, 0.2);
+      transition: background 0.4s ease;
     }
-
-    @media (max-width: 640px) {
-      .browser-3d-frame {
-        transform: none;
-      }
+    .finale-ring-path {
+      stroke-dasharray: 290;
+      stroke-dashoffset: var(--ring-offset, 290);
+      transform-origin: 50px 50px;
+      transform: rotate(var(--ring-rot, -90deg));
     }
-
-    /* Rotation lente du logo atomique central */
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    .finale-axis-path {
+      stroke-dasharray: 56;
+      stroke-dashoffset: var(--axis-offset, 56);
     }
-
-    .azot-atom-spin {
-      animation: spinSlow 24s linear infinite;
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    .finale-node {
+      transform-origin: center;
+      transform: scale(var(--node-scale, 0));
     }
-
-    .azot-atom-spin:hover {
-      animation-duration: 8s;
+    .finale-word-left {
+      transform: translateX(var(--word-shift-l, -60px));
+      opacity: var(--word-opacity, 0);
     }
-
-    /* Animations micro-interactions icônes */
-    .icon-btn-spring {
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
-    }
-    .icon-btn-spring:hover {
-      transform: scale(1.16);
-      background-color: rgba(255, 255, 255, 0.08);
-      color: #FFFFFF;
-    }
-    .icon-btn-spring:active {
-      transform: scale(0.94);
-    }
-
-    /* Pilule active glissante dans le mockup */
-    .tab-pill-indicator {
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-    }
-
-    /* Animation d'apparition des onglets */
-    @keyframes tabSlideIn {
-      from {
-        opacity: 0;
-        transform: translateX(-10px) scale(0.96);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-      }
-    }
-
-    .tab-enter {
-      animation: tabSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Palette de commande modale */
-    .command-modal-enter {
-      animation: modalPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes modalPop {
-      from {
-        opacity: 0;
-        transform: translateY(-10px) scale(0.96);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    /* Scrollbar ultra-discrète */
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #060607;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.28);
+    .finale-word-right {
+      transform: translateX(var(--word-shift-r, 60px));
+      opacity: var(--word-opacity, 0);
     }
   </style>
 </head>
-<body class="antialiased selection:bg-white/20 selection:text-white">
+<body>
 
-  <!-- Arrière-plan atmosphérique : lueur, ondes topographiques, sphères 3D interactives -->
-  <div class="ambient-glow"></div>
-  <canvas id="topo-canvas"></canvas>
-  <canvas id="three-canvas"></canvas>
+  <!-- Barre de navigation minimale fixe -->
+  <header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md border-b border-[var(--site-border)] bg-[var(--site-bg)]/80 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <svg class="transition-transform duration-500 group-hover:rotate-45" width="24" height="24" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.4"/>
+          <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>
+          <circle cx="24.5" cy="14.5" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="font-display font-bold text-base tracking-wider">AZOT</span>
+        <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-full border border-[var(--site-border)] text-[var(--site-muted)]">v1.1</span>
+      </a>
 
-  <!-- Barre de navigation supérieure minimaliste -->
-  <header class="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-4 pointer-events-none">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <!-- Logo & Nom -->
-      <div class="flex items-center gap-3 pointer-events-auto">
-        <a href="#" class="glass-pill px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-medium text-white hover:border-white/25 transition-all">
-          <svg class="w-4 h-4 text-white" viewBox="0 0 36 36" fill="none">
-            <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.2" stroke-opacity="0.85"/>
-            <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>
-            <circle cx="24.5" cy="14.5" r="3.4" fill="currentColor"/>
-          </svg>
-          <span class="tracking-widest font-semibold">AZOT</span>
-        </a>
-      </div>
-
-      <!-- Navigation centrale verre fumé -->
-      <nav class="hidden md:flex items-center gap-1 glass-pill px-2 py-1.5 rounded-full pointer-events-auto">
-        <a href="#experience" class="px-4 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-all">Aperçu</a>
-        <a href="#fonctionnalites" class="px-4 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-all">Fonctionnalités</a>
-        <a href="#themes" class="px-4 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-all">Thèmes</a>
-        <a href="#telecharger" class="px-4 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-all">Installer</a>
-        <a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="px-4 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-all">GitHub</a>
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-[var(--site-muted)]">
+        <a href="#benchmark" class="hover:text-[var(--site-ink)] transition">RAM 74,9 Mo</a>
+        <a href="#features" class="hover:text-[var(--site-ink)] transition">Architecture</a>
+        <a href="#anthropic-finale" class="hover:text-[var(--site-ink)] transition">Télécharger</a>
       </nav>
 
-      <!-- Actions droites -->
-      <div class="flex items-center gap-2.5 pointer-events-auto">
-        <button onclick="openCommandPalette()" class="glass-pill px-3 py-1.5 rounded-full text-xs text-zinc-400 hover:text-white hidden sm:flex items-center gap-2 transition-all hover:border-white/25" title="Palette de commande">
-          <kbd class="font-mono text-[10px] text-zinc-300">⌘L</kbd>
-        </button>
-        <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/latest" target="_blank" rel="noopener noreferrer" id="nav-download-btn" class="px-4 py-1.5 rounded-full text-xs font-medium text-black transition-all" style="background-color: var(--accent-color); box-shadow: 0 0 25px rgba(var(--accent-rgb), 0.28);">
-          Télécharger
+      <div class="flex items-center gap-2.5">
+        <a href="#anthropic-finale" class="px-4 py-2 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-xs tracking-wide transition hover:opacity-90 active:scale-95">
+          Télécharger v1.1
         </a>
       </div>
     </div>
   </header>
 
-  <!-- CONTENU PRINCIPAL -->
-  <main class="relative z-10">
+  <!-- ========================================================================
+       1. HERO SPLIT-SCREEN : ARGUMENTS À GAUCHE + UI AZOT 3D INTERACTIVE À DROITE
+       ======================================================================== -->
+  <section id="top" class="pt-28 pb-20 lg:pt-32 lg:pb-28 px-5 sm:px-8 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
 
-    <!-- SECTION HERO -->
-    <section class="min-h-screen flex flex-col justify-center pt-24 pb-16 px-4 sm:px-8 max-w-7xl mx-auto">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
-
-        <!-- Colonne Gauche : Titre & Accroche -->
-        <div class="lg:col-span-5 flex flex-col items-start text-left space-y-6 z-20">
-          <span class="glass-pill px-3 py-1 rounded-full text-[11px] font-mono text-zinc-300 inline-flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>v1.1.0</span>
-          </span>
-
-          <div class="space-y-2.5">
-            <h1 class="text-6xl sm:text-7xl xl:text-8xl font-semibold tracking-[0.26em] text-white leading-none select-none transition-all duration-500" style="text-shadow: 0 0 38px rgba(var(--accent-rgb), 0.25);">
-              AZOT
-            </h1>
-            <p class="text-xl sm:text-2xl font-light text-zinc-300 tracking-wide pt-1">
-              Le web, sans le bruit.
-            </p>
-          </div>
-
-          <!-- Boutons CTA principaux -->
-          <div class="flex flex-wrap items-center gap-3.5 pt-2">
-            <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/latest" target="_blank" rel="noopener noreferrer" id="hero-download-btn" class="group relative inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full text-black font-medium text-sm transition-all" style="background-color: var(--accent-color); box-shadow: 0 0 40px rgba(var(--accent-rgb), 0.28);">
-              <svg class="w-4 h-4 transition-transform group-hover:translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-              <span id="os-download-label">Télécharger (Windows)</span>
-            </a>
-
-            <a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full glass-pill text-sm text-zinc-300 hover:text-white hover:border-white/25 transition-all">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-              </svg>
-              <span>GitHub</span>
-            </a>
-          </div>
+      <!-- Colonne Gauche : Pitch ultra-concis -->
+      <div class="lg:col-span-5 flex flex-col items-start gap-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-xs">
+          <span class="w-2 h-2 rounded-full bg-[var(--badge-ok)] animate-pulse"></span>
+          <span>🇫🇷 Français · 0 Télémétrie · 74,9 Mo</span>
         </div>
 
-        <!-- Colonne Droite : Fenêtre du navigateur Azot en perspective 3D interactive -->
-        <div class="lg:col-span-7 browser-stage w-full" id="browser-stage">
-          <div id="browser-3d-frame" class="browser-3d-frame w-full aspect-[16/10] flex overflow-hidden">
+        <h1 class="font-display text-4xl sm:text-5xl xl:text-[54px] font-bold tracking-tight leading-[1.06]">
+          Moins de RAM.<br/>Plus de contrôle.
+        </h1>
 
-            <!-- Sidebar Verticale du Mockup Azot -->
-            <aside id="mock-sidebar" class="w-44 sm:w-52 shrink-0 flex flex-col justify-between p-2.5 border-r border-white/[0.07] transition-all duration-300" style="background: var(--preview-sidebar);">
-              <div class="space-y-2.5">
-                <!-- Header Sidebar : Logo Azot + Contrôles fenêtre -->
-                <div class="flex items-center justify-between px-1 pt-0.5">
-                  <div class="flex items-center gap-2">
-                    <!-- Logo Atomique Azot SVG -->
-                    <svg class="w-4 h-4 text-white" viewBox="0 0 36 36" fill="none">
-                      <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.2" stroke-opacity="0.85"/>
-                      <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                      <circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>
-                      <circle cx="24.5" cy="14.5" r="3.4" fill="currentColor"/>
-                    </svg>
-                    <span class="text-xs font-semibold tracking-wide text-white sidebar-label">Azot</span>
-                  </div>
-
-                  <div class="flex items-center gap-1.5 text-zinc-500">
-                    <!-- Indicateur RAM discret en direct -->
-                    <span id="mock-ram-badge" class="sidebar-label px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06] text-[9px] font-mono text-zinc-400" title="Consommation RAM optimisée (-50 % vs Chrome)">142 Mo</span>
-                    <button onclick="toggleMockSidebar()" class="icon-btn-spring p-1 rounded text-zinc-400" title="Réduire/Déployer la sidebar">
-                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Omnibox compacte -->
-                <button onclick="openCommandPalette()" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] text-[11px] text-zinc-400 transition-all group">
-                  <span class="flex items-center gap-1.5 truncate">
-                    <svg class="w-3 h-3 shrink-0 text-zinc-500 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                    <span class="truncate sidebar-label">Rechercher ou navig...</span>
-                  </span>
-                  <kbd class="font-mono text-[9px] px-1 py-0.5 rounded bg-white/[0.06] text-zinc-400 sidebar-label">⌘L</kbd>
-                </button>
-
-                <!-- Barre d'icônes navigation & sécurité -->
-                <div class="flex items-center justify-between px-1 text-zinc-400">
-                  <div class="flex items-center gap-0.5">
-                    <button onclick="mockNavAction('Précédent')" class="icon-btn-spring p-1.5 rounded-md" title="Précédent">
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-                    </button>
-                    <button onclick="mockNavAction('Suivant')" class="icon-btn-spring p-1.5 rounded-md" title="Suivant">
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
-                    <button onclick="triggerMockReload(this)" class="icon-btn-spring p-1.5 rounded-md" title="Recharger">
-                      <svg class="w-3.5 h-3.5 reload-svg transition-transform duration-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
-                      </svg>
-                    </button>
-                  </div>
-
-                  <div class="flex items-center gap-1 sidebar-label">
-                    <button onclick="showMockToast('Azot Shield : 142 pubs bloquées · 19.8s gagnées')" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.05] hover:bg-white/[0.1] text-[10px] font-mono text-zinc-300 transition-colors" title="Azot Shield + VirusTotal">
-                      <svg class="w-3 h-3 transition-colors" style="color: var(--preview-accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-                      <span id="mock-shield-count">142</span>
-                    </button>
-                    <button onclick="showMockToast('Azot Guard + Scan VirusTotal actifs')" class="p-1 text-zinc-400 hover:text-white transition-colors" title="Azot Guard actif">
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Liste interactive des onglets avec pilule glissante -->
-                <div class="relative space-y-1 pt-1" id="mock-tabs-container">
-                  <!-- Pilule glissante -->
-                  <div id="mock-active-pill" class="tab-pill-indicator absolute left-0 right-0 h-8 rounded-lg pointer-events-none" style="transform: translateY(4px); background-color: rgba(var(--accent-rgb), 0.14); border: 1px solid rgba(var(--accent-rgb), 0.32);"></div>
-
-                  <div id="mock-tab-list" class="relative z-10 space-y-1">
-                    <button onclick="selectMockTab(0, 'Nouvel onglet')" class="mock-tab w-full h-8 px-2.5 rounded-lg flex items-center justify-between text-xs text-white font-medium transition-colors">
-                      <span class="flex items-center gap-2 truncate">
-                        <span class="w-1.5 h-1.5 rounded-full shrink-0 transition-colors" style="background-color: var(--preview-accent);"></span>
-                        <span class="truncate sidebar-label">Nouvel onglet</span>
-                      </span>
-                    </button>
-                  </div>
-
-                  <!-- Bouton + Nouvel onglet -->
-                  <button onclick="addMockTab()" class="w-full h-8 px-2.5 rounded-lg flex items-center justify-between text-xs text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-all">
-                    <span class="flex items-center gap-2">
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                      <span class="sidebar-label">Nouvel onglet</span>
-                    </span>
-                    <kbd class="font-mono text-[9px] px-1 py-0.5 rounded bg-white/[0.05] text-zinc-500 sidebar-label">⌘T</kbd>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Footer Sidebar : Azot Host, Historique, Téléchargements, Extensions, Paramètres -->
-              <div class="flex items-center justify-between px-0.5 pt-2 border-t border-white/[0.06] text-zinc-400">
-                <button onclick="toggleMockHostView()" id="btn-mock-host" class="icon-btn-spring p-1.5 rounded-md relative" title="Azot Host (Hébergement Local & Public)">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 absolute top-1 right-1"></span>
-                </button>
-                <button onclick="showMockToast('Historique (7h · 24h · All time)')" class="icon-btn-spring p-1.5 rounded-md" title="Historique">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                </button>
-                <button onclick="showMockToast('Téléchargements récents')" class="icon-btn-spring p-1.5 rounded-md" title="Téléchargements">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                </button>
-                <button onclick="showMockToast('Extensions Chromium')" class="icon-btn-spring p-1.5 rounded-md" title="Extensions">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>
-                </button>
-                <button onclick="showMockToast('Azot Settings v1.1.0')" class="icon-btn-spring p-1.5 rounded-md" title="Paramètres">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                </button>
-              </div>
-            </aside>
-
-            <!-- Viewport interne du Mockup Azot (Nouvel Onglet + Vue Azot Host interactive) -->
-            <div id="mock-viewport" class="relative flex-1 flex flex-col items-center justify-center p-6 overflow-hidden transition-all duration-500" style="background: radial-gradient(circle at 50% 42%, rgba(var(--accent-rgb), 0.12) 0%, transparent 65%);">
-              <!-- Mini canvas d'atomes 3D dans l'écran du navigateur -->
-              <canvas id="mock-inner-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-
-              <!-- Barre de progression de chargement -->
-              <div id="mock-progress-bar" class="absolute top-0 left-0 h-[2px] w-0 transition-all duration-300 opacity-0" style="background-color: var(--preview-accent);"></div>
-
-              <!-- Notification Toast interne -->
-              <div id="mock-toast" class="absolute top-3 right-3 z-20 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[10px] font-mono text-white opacity-0 transition-opacity duration-200 pointer-events-none">
-                Action exécutée
-              </div>
-
-              <!-- Vue 1 : Nouvel Onglet par défaut -->
-              <div id="mock-home-view" class="relative z-10 flex flex-col items-center text-center w-full max-w-sm space-y-4">
-                <!-- Logo atomique rotatif -->
-                <div class="relative flex items-center justify-center">
-                  <div class="absolute w-16 h-16 rounded-full blur-xl transition-colors duration-500" style="background-color: rgba(var(--accent-rgb), 0.25);"></div>
-                  <svg class="w-12 h-12 sm:w-14 sm:h-14 azot-atom-spin cursor-pointer transition-colors duration-500" style="color: var(--preview-accent);" viewBox="0 0 48 48" fill="none">
-                    <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="2.4" stroke-opacity="0.9"/>
-                    <line x1="15.5" y1="28.5" x2="32.5" y2="19.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="15.5" cy="28.5" r="4.5" fill="currentColor"/>
-                    <circle cx="32.5" cy="19.5" r="4.5" fill="currentColor"/>
-                  </svg>
-                </div>
-
-                <div class="space-y-1">
-                  <div class="text-2xl sm:text-3xl font-semibold tracking-[0.28em] transition-colors duration-500" style="color: var(--preview-accent);">
-                    AZOT
-                  </div>
-                  <p class="text-[11px] sm:text-xs text-zinc-400 font-light">
-                    Le web, sans le bruit.
-                  </p>
-                </div>
-
-                <!-- Vraie barre de recherche interactive dans le mockup -->
-                <form onsubmit="handleMockSearch(event)" class="w-full pt-1">
-                  <input
-                    id="mock-search-input"
-                    type="text"
-                    placeholder="Rechercher ou saisir une adresse"
-                    class="w-full px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/[0.1] focus:border-white/30 text-center text-xs text-white placeholder-zinc-500 outline-none transition-all shadow-inner"
-                  />
-                </form>
-
-                <!-- Raccourci rapide vers la démo Azot Host dans le mockup -->
-                <button type="button" onclick="toggleMockHostView()" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-[10px] font-mono text-zinc-300 transition-all">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  <span>Tester Azot Host dans l'aperçu →</span>
-                </button>
-              </div>
-
-              <!-- Vue 2 : Aperçu interactif d'Azot Host (Local Wi-Fi / En ligne HTTPS) -->
-              <div id="mock-host-view" class="hidden relative z-10 w-full max-w-sm rounded-2xl bg-[#0D0D11]/90 backdrop-blur-xl border border-white/15 p-4 space-y-3.5 text-left shadow-2xl">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="text-xs font-semibold text-white">Azot Host</span>
-                    <span id="mock-host-status-badge" class="text-[10px] font-mono text-zinc-400">· Local</span>
-                  </div>
-                  <button type="button" onclick="toggleMockHostView()" class="px-2 py-0.5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-[10px] font-mono text-zinc-300 transition-colors">
-                    Fermer
-                  </button>
-                </div>
-
-                <!-- Sélecteur Mode Local / Mode En ligne -->
-                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/50 border border-white/10">
-                  <button type="button" id="mock-mode-local" onclick="setMockHostMode('local')" class="py-1.5 rounded-lg text-[11px] font-medium bg-white text-black transition-all">
-                    Mode Local
-                  </button>
-                  <button type="button" id="mock-mode-online" onclick="setMockHostMode('online')" class="py-1.5 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-white transition-all">
-                    Mode En ligne
-                  </button>
-                </div>
-
-                <!-- Carte URL active -->
-                <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-2">
-                  <div class="min-w-0 flex-1">
-                    <div id="mock-host-url-label" class="text-[10px] text-zinc-400">Réseau local (Wi-Fi / LAN)</div>
-                    <div id="mock-host-url-value" class="text-[11px] font-mono text-white truncate mt-0.5">http://192.168.1.41:4040</div>
-                  </div>
-                  <button type="button" onclick="copyMockHostUrl()" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-mono text-white transition-colors">
-                    Copier
-                  </button>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-        </div>
-      </div>
-
-      <!-- Badges de bas de Hero mis à jour pour la v1.1.0 -->
-      <div class="mt-14 pt-6 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-zinc-500">
-        <span class="glass-pill px-3 py-1 rounded-full text-zinc-300">v1.1.0</span>
-        <div class="flex flex-wrap items-center gap-4 sm:gap-6">
-          <span class="text-zinc-300">RAM -50% vs Chrome</span>
-          <span class="hidden sm:inline">•</span>
-          <span>Azot Host Local &amp; Public</span>
-          <span class="hidden sm:inline">•</span>
-          <span>Azot Shield + VirusTotal</span>
-          <span class="hidden sm:inline">•</span>
-          <span class="hidden sm:inline">Open Source MIT</span>
-        </div>
-        <span class="glass-pill px-3.5 py-1 rounded-full text-zinc-300">Minimalist. Fast. Secure.</span>
-      </div>
-    </section>
-
-    <!-- SECTION ARCHITECTURE & EXPÉRIENCE -->
-    <section id="experience" class="py-24 px-4 sm:px-8 max-w-7xl mx-auto">
-      <div class="max-w-2xl mb-14 space-y-3">
-        <span class="text-xs font-mono uppercase tracking-widest text-zinc-500">Architecture v1.1</span>
-        <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-          Conçu pour disparaître derrière le contenu.
-        </h2>
-        <p class="text-zinc-400 text-sm sm:text-base font-light leading-relaxed">
-          Zéro barre superflue, zéro télémétrie, une consommation mémoire divisée par deux et un serveur web intégré directement dans votre navigateur.
+        <p class="text-sm sm:text-base text-[var(--site-muted)] max-w-md leading-relaxed">
+          Le navigateur minimaliste complet avec <strong class="text-[var(--site-ink)]">Hibernation extrême</strong> et hébergement de site HTTPS intégré.
         </p>
-      </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Carte 1 : Azot Host -->
-        <div class="glass-card rounded-2xl p-7 flex flex-col justify-between space-y-6">
-          <div class="w-11 h-11 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-white">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
-            </svg>
-          </div>
-          <div class="space-y-2">
-            <h3 class="text-lg font-medium text-white">Azot Host Intégré</h3>
-            <p class="text-sm text-zinc-400 font-light leading-relaxed">
-              Hébergez n'importe quel dossier web en un clic sur votre réseau Wi-Fi/LAN ou publiez-le instantanément en ligne via tunnel HTTPS sécurisé, sans terminal ni compte.
-            </p>
-          </div>
-          <div>
-            <button onclick="scrollToHostPreview()" class="text-xs font-mono text-zinc-300 hover:text-white inline-flex items-center gap-1.5 border-b border-white/20 pb-0.5 transition-colors">
-              <span>Tester Azot Host dans l'aperçu</span>
-              <span>→</span>
-            </button>
-          </div>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="#anthropic-finale" class="px-5 py-3 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-sm flex items-center gap-2.5 shadow-lg transition hover:-translate-y-0.5 active:scale-95">
+            <i class="fa-brands fa-windows"></i>
+            <span>Télécharger Azot 1.1</span>
+          </a>
+          <button id="toggle-3d-btn" onclick="toggle3DFlat()" class="px-4 py-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-xs font-mono-code font-bold flex items-center gap-2 hover:border-[var(--site-border-strong)] transition cursor-pointer">
+            <i class="fa-solid fa-cube text-[var(--badge-ok)]"></i>
+            <span id="toggle-3d-label">Vue 3D Active</span>
+          </button>
         </div>
 
-        <!-- Carte 2 : Optimisation RAM -->
-        <div class="glass-card rounded-2xl p-7 flex flex-col justify-between space-y-6">
-          <div class="w-11 h-11 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-white">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/>
-            </svg>
-          </div>
-          <div class="space-y-2">
-            <h3 class="text-lg font-medium text-white">RAM -50 % vs Chrome</h3>
-            <p class="text-sm text-zinc-400 font-light leading-relaxed">
-              Mise en veille automatique (<code class="font-mono text-xs text-zinc-300">Tab Sleeping</code>) des onglets inactifs, plafonnement des processus Chromium et moniteur mémoire en direct.
-            </p>
-          </div>
-        </div>
-
-        <!-- Carte 3 : Azot Shield & Guard + VirusTotal -->
-        <div class="glass-card rounded-2xl p-7 flex flex-col justify-between space-y-6">
-          <div class="w-11 h-11 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-white">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
-            </svg>
-          </div>
-          <div class="space-y-2">
-            <h3 class="text-lg font-medium text-white">Azot Shield + VirusTotal</h3>
-            <p class="text-sm text-zinc-400 font-light leading-relaxed">
-              Blocage des publicités et traqueurs avec estimation du temps gagné, interception des pop-ups et analyse VirusTotal URL en un clic.
-            </p>
+        <!-- Sélecteur rapide de thème synchronisé avec l'UI preview -->
+        <div class="pt-2 flex flex-col gap-2">
+          <span class="font-mono-code text-[11px] uppercase tracking-wider text-[var(--site-muted)]">Thème de l'UI & du site</span>
+          <div class="flex items-center gap-2">
+            <button onclick="syncTheme('obsidian')" title="Obsidian" class="w-6 h-6 rounded-full bg-[#050507] border-2 border-zinc-500 hover:scale-110 transition cursor-pointer"></button>
+            <button onclick="syncTheme('paper')" title="Paper" class="w-6 h-6 rounded-full bg-white border-2 border-zinc-400 hover:scale-110 transition cursor-pointer"></button>
+            <button onclick="syncTheme('cobalt')" title="Cobalt" class="w-6 h-6 rounded-full bg-[#38bdf8] border-2 border-transparent hover:scale-110 transition cursor-pointer"></button>
+            <button onclick="syncTheme('rose')" title="Rose" class="w-6 h-6 rounded-full bg-[#db2777] border-2 border-transparent hover:scale-110 transition cursor-pointer"></button>
+            <button onclick="syncTheme('emerald')" title="Emerald" class="w-6 h-6 rounded-full bg-[#10b981] border-2 border-transparent hover:scale-110 transition cursor-pointer"></button>
+            <button onclick="syncTheme('amber')" title="Amber" class="w-6 h-6 rounded-full bg-[#f59e0b] border-2 border-transparent hover:scale-110 transition cursor-pointer"></button>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- SECTION FONCTIONNALITÉS (Ultra-concise) -->
-    <section id="fonctionnalites" class="py-20 px-4 sm:px-8 max-w-7xl mx-auto">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div class="glass-card rounded-2xl p-6 space-y-2.5">
-          <div class="flex items-center gap-3 text-white">
-            <svg class="w-4 h-4 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
-            </svg>
-            <h3 class="text-sm font-medium">Azot Host (Local &amp; Public)</h3>
-          </div>
-          <p class="text-xs text-zinc-400 font-light">Hébergement Wi-Fi/LAN ou tunnel HTTPS public en 1 clic.</p>
-        </div>
+      <!-- Colonne Droite : RÉPLIQUE EXACTE ET INTERACTIVE DE L'UI AZOT EN 3D -->
+      <div class="lg:col-span-7 stage-3d w-full" id="azot-3d-stage">
+        <div id="azot-3d-card" class="azot-3d-window relative w-full h-[500px] sm:h-[540px] rounded-[18px] bg-[var(--site-bg)] border border-[var(--site-border)] p-2 flex gap-2 overflow-hidden select-none">
+          <div class="specular-sheen" id="specular-sheen"></div>
 
-        <div class="glass-card rounded-2xl p-6 space-y-2.5">
-          <div class="flex items-center gap-3 text-white">
-            <svg class="w-4 h-4 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>
-            </svg>
-            <h3 class="text-sm font-medium">Tab Sleeping &amp; Moniteur RAM</h3>
-          </div>
-          <p class="text-xs text-zinc-400 font-light">Veille des onglets inactifs et libération mémoire instantanée.</p>
-        </div>
-
-        <div class="glass-card rounded-2xl p-6 space-y-2.5">
-          <div class="flex items-center gap-3 text-white">
-            <svg class="w-4 h-4 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
-            </svg>
-            <h3 class="text-sm font-medium">Azot Shield &amp; VirusTotal</h3>
-          </div>
-          <p class="text-xs text-zinc-400 font-light">Temps gagné, anti-popups et scan VirusTotal intégré.</p>
-        </div>
-
-        <div class="glass-card rounded-2xl p-6 space-y-2.5">
-          <div class="flex items-center gap-3 text-white">
-            <svg class="w-4 h-4 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <h3 class="text-sm font-medium">Téléchargements &amp; Historique</h3>
-          </div>
-          <p class="text-xs text-zinc-400 font-light">Gestionnaire intégré et suppression granulaire (7h, 24h, tout).</p>
-        </div>
-
-        <div class="glass-card rounded-2xl p-6 space-y-2.5">
-          <div class="flex items-center gap-3 text-white">
-            <svg class="w-4 h-4 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-            </svg>
-            <h3 class="text-sm font-medium">Audio UI &amp; Mises à jour GitHub</h3>
-          </div>
-          <p class="text-xs text-zinc-400 font-light">Sons synthétisés Web Audio API et détection des releases GitHub.</p>
-        </div>
-
-        <div class="glass-card rounded-2xl p-6 space-y-2.5">
-          <div class="flex items-center gap-3 text-white">
-            <svg class="w-4 h-4 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
-            </svg>
-            <h3 class="text-sm font-medium">Extensions MV3 &amp; Raccourcis</h3>
-          </div>
-          <p class="text-xs text-zinc-400 font-light">Support des extensions Chromium et raccourcis <kbd class="font-mono text-[11px] text-zinc-300">Ctrl+T/W/L</kbd>.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION THEME STUDIO INTERACTIF -->
-    <section id="themes" class="py-16 px-4 sm:px-8 max-w-7xl mx-auto">
-      <div class="glass-card rounded-3xl p-6 sm:p-10">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div class="space-y-1.5">
-            <h2 class="text-xl sm:text-2xl font-semibold text-white tracking-tight">Theme Studio</h2>
-            <p class="text-xs font-mono text-zinc-400" id="theme-json-name">azot-noir.azot-theme.json</p>
-          </div>
-
-          <!-- Sélecteur direct des thèmes + couleur libre -->
-          <div class="flex flex-wrap sm:flex-nowrap items-stretch gap-3 flex-1 max-w-3xl">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
-              <button type="button" onclick="applyThemePreset('noir')" class="theme-preset-btn text-left p-3.5 rounded-xl bg-white/[0.08] ring-2 ring-white border border-white/30 transition-all cursor-pointer" data-preset="noir">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="w-3.5 h-3.5 rounded-full bg-white border border-white/60 shadow-[0_0_10px_rgba(255,255,255,0.6)]"></span>
-                  <span class="text-[10px] font-mono text-zinc-400">Défaut</span>
+          <!-- BARRE LATÉRALE FIDÈLE À LA CAPTURE AZOT -->
+          <aside class="w-[185px] sm:w-[205px] h-full rounded-[14px] bg-[var(--site-surface)] border border-[var(--site-border)] p-2.5 flex flex-col justify-between shrink-0 z-10">
+            <div class="flex flex-col gap-2">
+              <!-- Ligne 1 : Contrôles fenêtre + Logo Azot + Épingle / Play / Disposition -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <svg width="18" height="18" viewBox="0 0 36 36" fill="none">
+                    <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.5"/>
+                    <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>
+                    <circle cx="24.5" cy="14.5" r="3.4" fill="currentColor"/>
+                  </svg>
+                  <span class="font-display font-bold text-xs">Azot</span>
                 </div>
-                <div class="text-xs font-medium text-white">Azot Noir</div>
-              </button>
-
-              <button type="button" onclick="applyThemePreset('oled')" class="theme-preset-btn text-left p-3.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/25 transition-all cursor-pointer" data-preset="oled">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="w-3.5 h-3.5 rounded-full bg-zinc-400 border border-white/40"></span>
-                  <span class="text-[10px] font-mono text-zinc-500">#000</span>
+                <div class="flex items-center gap-1">
+                  <button onclick="notifyPreview('Barre épinglée')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]" title="Masquage auto">
+                    <i class="fa-solid fa-thumbtack"></i>
+                  </button>
+                  <button onclick="pulsePreviewSpider()" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]" title="Animation">
+                    <i class="fa-solid fa-play"></i>
+                  </button>
+                  <button onclick="openPreviewPanel('settings')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]" title="Thèmes">
+                    <i class="fa-solid fa-palette"></i>
+                  </button>
                 </div>
-                <div class="text-xs font-medium text-white">OLED Pitch</div>
-              </button>
-
-              <button type="button" onclick="applyThemePreset('smoke')" class="theme-preset-btn text-left p-3.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/25 transition-all cursor-pointer" data-preset="smoke">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="w-3.5 h-3.5 rounded-full bg-sky-300 border border-white/40"></span>
-                  <span class="text-[10px] font-mono text-zinc-500">Glace</span>
-                </div>
-                <div class="text-xs font-medium text-white">Silver Ice</div>
-              </button>
-
-              <button type="button" onclick="applyThemePreset('emerald')" class="theme-preset-btn text-left p-3.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/25 transition-all cursor-pointer" data-preset="emerald">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="w-3.5 h-3.5 rounded-full bg-emerald-400 border border-white/40"></span>
-                  <span class="text-[10px] font-mono text-zinc-500">Mint</span>
-                </div>
-                <div class="text-xs font-medium text-white">Obsidian Mint</div>
-              </button>
-            </div>
-
-            <!-- Sélecteur de couleur personnalisée en direct -->
-            <label for="custom-theme-color" class="theme-preset-btn flex flex-col justify-between p-3.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/30 transition-all cursor-pointer min-w-[92px]" data-preset="custom" title="Choisir une couleur libre">
-              <div class="flex items-center justify-between mb-2">
-                <span id="custom-color-swatch" class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-violet-400 via-fuchsia-300 to-amber-200 border border-white/50"></span>
-                <span class="text-[10px] font-mono text-zinc-400">Custom</span>
               </div>
-              <div class="text-xs font-medium text-white">Libre</div>
-              <input id="custom-theme-color" type="color" value="#a78bfa" oninput="applyCustomThemeColor(this.value)" class="sr-only" />
-            </label>
+
+              <!-- Omnibox fidèle -->
+              <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--site-card)] border border-[var(--site-border)] text-[11px] text-[var(--site-muted)]">
+                <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+                <input id="preview-omnibox" type="text" placeholder="URL / Recherche" onkeydown="if(event.key==='Enter'){syncSearch(this.value);}" class="bg-transparent border-none outline-none w-full text-[var(--site-ink)] placeholder-[var(--site-muted)] text-[11px]" />
+              </div>
+
+              <!-- Navigation + Shield 263 + Wi-Fi -->
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1">
+                  <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]"><i class="fa-solid fa-chevron-left"></i></button>
+                  <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]"><i class="fa-solid fa-rotate-right"></i></button>
+                  <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]"><i class="fa-solid fa-house"></i></button>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="incrementShield()" class="azot-ui-btn px-1.5 h-6 flex items-center gap-1 font-mono-code text-[10px]">
+                    <i class="fa-solid fa-shield-halved text-[var(--badge-ok)]"></i>
+                    <span id="preview-shield-count">263</span>
+                  </button>
+                  <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]">
+                    <i class="fa-solid fa-wifi text-[var(--badge-ok)]"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Liste d'onglets (fidèle à la capture : onglet YouTube Accueil) -->
+              <div id="preview-tabs-list" class="flex flex-col gap-1 max-h-[145px] overflow-y-auto">
+                <div onclick="openPreviewPanel('home')" class="azot-tab-pill">
+                  <div class="flex items-center gap-1.5 truncate">
+                    <i class="fa-brands fa-youtube text-red-500 text-[11px]"></i>
+                    <span class="truncate">Accueil</span>
+                  </div>
+                  <span class="text-[var(--site-muted)] text-xs">×</span>
+                </div>
+              </div>
+
+              <!-- Boutons symétriques + Onglet & Privé (exactement comme la capture) -->
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="addPreviewTab(false)" class="azot-ui-btn h-7 flex items-center justify-center gap-1 text-[11px] font-semibold">
+                  <i class="fa-solid fa-plus text-[10px]"></i>
+                  <span>Onglet</span>
+                </button>
+                <button onclick="addPreviewTab(true)" class="azot-ui-btn h-7 flex items-center justify-center gap-1 text-[11px] font-semibold">
+                  <i class="fa-solid fa-glasses text-[10px]"></i>
+                  <span>Privé</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pied de barre : Graphe RAM temps réel + Bouton Hibernation extrême + Dock 5 icônes -->
+            <div class="flex flex-col gap-1.5 pt-2 border-t border-[var(--site-border)]">
+              <div onclick="togglePreviewHibernation()" class="azot-ui-btn p-2 flex flex-col gap-1 font-mono-code text-[10px]">
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--badge-ok)] animate-pulse"></span>
+                    <span><strong id="preview-ram-val">74,9</strong> Mo</span>
+                  </span>
+                  <span class="text-[9px] text-[var(--badge-ok)] font-bold">LIVE</span>
+                </div>
+                <canvas id="preview-ram-canvas" width="170" height="24" class="w-full h-6 block"></canvas>
+              </div>
+
+              <button id="preview-hibernation-btn" onclick="togglePreviewHibernation()" class="azot-ui-btn h-7 px-2 flex items-center justify-center gap-1.5 text-[10.5px] font-semibold border-[var(--site-border-strong)]">
+                <i class="fa-regular fa-snowflake text-[11px]"></i>
+                <span>Hibernation extrême</span>
+                <span id="preview-hib-status" class="text-[var(--badge-ok)] font-mono-code text-[9.5px] font-bold">Actif</span>
+              </button>
+
+              <div class="grid grid-cols-5 gap-1">
+                <button onclick="openPreviewPanel('host')" class="azot-ui-btn col-span-2 h-7 flex items-center justify-center gap-1 font-mono-code text-[10px] font-bold">
+                  <i class="fa-solid fa-tower-broadcast text-[10px]"></i>
+                  <span>Host</span>
+                </button>
+                <button onclick="openPreviewPanel('history')" class="azot-ui-btn h-7 flex items-center justify-center text-[10px]"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                <button onclick="openPreviewPanel('extensions')" class="azot-ui-btn h-7 flex items-center justify-center text-[10px]"><i class="fa-solid fa-puzzle-piece"></i></button>
+                <button onclick="openPreviewPanel('settings')" class="azot-ui-btn h-7 flex items-center justify-center text-[10px]"><i class="fa-solid fa-gear"></i></button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- VIEWPORT PRINCIPAL FIDÈLE À L'ACCUEIL AZOT -->
+          <div class="flex-1 h-full rounded-[14px] bg-[var(--site-bg)] border border-[var(--site-border)] relative overflow-hidden flex flex-col">
+            <!-- Vue Accueil (Toile d'araignée + Logo AZOT + Barre youtube | Google) -->
+            <div id="preview-pane-home" class="relative w-full h-full flex flex-col items-center justify-center p-4">
+              <canvas id="preview-spider-canvas" class="absolute inset-0 w-full h-full"></canvas>
+
+              <button onclick="notifyPreview('Audio 3DS isolé')" class="azot-ui-btn absolute top-3 right-3 z-20 w-7 h-7 flex items-center justify-center text-[11px]">
+                <i class="fa-solid fa-volume-xmark"></i>
+              </button>
+
+              <div class="relative z-10 w-full max-w-xs flex flex-col items-center gap-4 pointer-events-none">
+                <div class="flex flex-col items-center gap-1.5">
+                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                    <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.2"/>
+                    <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>
+                    <circle cx="24.5" cy="14.5" r="3.4" fill="currentColor"/>
+                  </svg>
+                  <span class="font-display text-lg font-bold tracking-[0.28em]">AZOT</span>
+                </div>
+
+                <div class="w-full pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] shadow-lg">
+                  <div class="flex items-center gap-2 flex-1">
+                    <i class="fa-solid fa-magnifying-glass text-[11px] text-[var(--site-muted)]"></i>
+                    <input id="preview-center-search" type="text" value="youtube" onkeydown="if(event.key==='Enter'){syncSearch(this.value);}" class="bg-transparent border-none outline-none text-xs text-[var(--site-ink)] w-full" />
+                  </div>
+                  <span class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[var(--site-bg)] border border-[var(--site-border)] text-[var(--site-muted)]">Google</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panneau Host intégré dans la preview -->
+            <div id="preview-pane-host" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-4 z-20">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-sm">Azot Host · Tunnel HTTPS</span>
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] space-y-3">
+                <div class="font-mono-code text-[11px] text-[var(--site-muted)]">Dossier : C:\Sites\mon-projet · Port 8080</div>
+                <div class="relative h-1.5 rounded-full bg-[var(--site-bg)] overflow-hidden">
+                  <div id="preview-host-flow" class="hidden">
+                    <span class="tunnel-dot" style="animation-delay: 0s;"></span>
+                    <span class="tunnel-dot" style="animation-delay: 0.45s;"></span>
+                    <span class="tunnel-dot" style="animation-delay: 0.9s;"></span>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span id="preview-host-url" class="font-mono-code text-[11px] text-[var(--site-muted)] truncate">—</span>
+                  <button id="preview-host-btn" onclick="togglePreviewHost()" class="px-3 py-1.5 rounded-lg bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-[11px] cursor-pointer">
+                    Déployer
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panneau Thèmes / Réglages dans la preview (synchronise tout le site !) -->
+            <div id="preview-pane-settings" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-4 z-20">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-sm">Thèmes Azot (Synchronise le site)</span>
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button onclick="syncTheme('obsidian')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#050507] border border-zinc-500"></span> Obsidian
+                </button>
+                <button onclick="syncTheme('paper')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                  <span class="w-3.5 h-3.5 rounded-full bg-white border border-zinc-400"></span> Paper
+                </button>
+                <button onclick="syncTheme('cobalt')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#38bdf8]"></span> Cobalt
+                </button>
+                <button onclick="syncTheme('rose')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#db2777]"></span> Rose
+                </button>
+                <button onclick="syncTheme('emerald')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#10b981]"></span> Emerald
+                </button>
+                <button onclick="syncTheme('amber')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#f59e0b]"></span> Amber
+                </button>
+              </div>
+            </div>
+
+            <!-- Panneau Extensions / Historique -->
+            <div id="preview-pane-extensions" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-3 z-20">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-sm">Extensions Chrome (.CRX)</span>
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between text-xs">
+                <span>Azot Shield Native</span>
+                <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">Actif</span>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between text-xs">
+                <span>uBlock Origin Lite</span>
+                <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">Compatible</span>
+              </div>
+            </div>
+
+            <div id="preview-pane-history" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-3 z-20">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-sm">Historique local (0 cloud)</span>
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-[11px] text-[var(--site-muted)]">
+                Aucune donnée envoyée à un serveur tiers.
+              </div>
+            </div>
+
+            <!-- Toast interne à la preview -->
+            <div id="preview-toast" class="absolute bottom-3 right-3 z-30 px-2.5 py-1 rounded-lg bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-mono-code text-[10px] font-bold opacity-0 transition-opacity duration-200 pointer-events-none"></div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- SECTION TÉLÉCHARGEMENT & INSTALLATION -->
-    <section id="telecharger" class="py-20 px-4 sm:px-8 max-w-7xl mx-auto">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-4xl mx-auto">
-        <!-- Windows (Disponible) -->
-        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5 border-white/20">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5 text-white">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M3 5.3L10.2 4.3V11.3H3V5.3ZM3 18.7L10.2 19.7V12.7H3V18.7ZM11.1 4.2L21 2.8V11.3H11.1V4.2ZM11.1 19.8L21 21.2V12.7H11.1V19.8Z"/>
-              </svg>
-              <h3 class="text-sm font-medium">Windows</h3>
-            </div>
-            <span class="text-[10px] font-mono text-zinc-300">v1.1.0</span>
-          </div>
-          <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/latest" target="_blank" rel="noopener noreferrer" onclick="triggerInstallerDownload('Azot-Setup-1.1.0.exe')" class="w-full py-2.5 px-4 rounded-xl bg-white text-black text-center text-xs font-medium hover:bg-zinc-200 transition-all shadow-[0_0_25px_rgba(255,255,255,0.18)]">
-            Télécharger (.exe)
-          </a>
-        </div>
-
-        <!-- macOS (Non prête) -->
-        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5 opacity-70">
-          <div class="flex items-center justify-between text-zinc-300">
-            <div class="flex items-center gap-2.5">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3"/>
-              </svg>
-              <h3 class="text-sm font-medium">macOS</h3>
-            </div>
-          </div>
-          <div class="py-2.5 px-3 rounded-xl bg-white/[0.03] border border-white/10 text-center text-xs font-mono text-zinc-500">
-            Non prête — en préparation
-          </div>
-        </div>
-
-        <!-- Linux (Non prête) -->
-        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5 opacity-70">
-          <div class="flex items-center justify-between text-zinc-300">
-            <div class="flex items-center gap-2.5">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
-              </svg>
-              <h3 class="text-sm font-medium">Linux</h3>
-            </div>
-          </div>
-          <div class="py-2.5 px-3 rounded-xl bg-white/[0.03] border border-white/10 text-center text-xs font-mono text-zinc-500">
-            Non prête — en préparation
-          </div>
-        </div>
-      </div>
-
-      <!-- Installation PowerShell (Windows) -->
-      <div class="max-w-4xl mx-auto mt-6 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-mono text-zinc-300">PowerShell (Windows)</span>
-          <a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-zinc-400 hover:text-white transition-colors">
-            CeBonVieuxAxel/Azot-Browser ↗
-          </a>
-        </div>
-
-        <div class="glass-pill rounded-xl p-3 sm:px-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <code id="ps-release-cmd" class="font-mono text-xs text-zinc-200 overflow-x-auto whitespace-nowrap py-0.5">$r = irm "https://api.github.com/repos/CeBonVieuxAxel/Azot-Browser/releases/latest"; $a = $r.assets | Where-Object { $_.name -like "*.exe" } | Select-Object -First 1; iwr $a.browser_download_url -OutFile "$env:TEMP\$($a.name)"; Start-Process "$env:TEMP\$($a.name)"</code>
-          <button onclick="copyCommand('ps-release-cmd', this)" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition-colors">
-            Copier
-          </button>
-        </div>
-
-        <div class="glass-pill rounded-xl p-3 sm:px-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <code id="ps-clone-cmd" class="font-mono text-xs text-zinc-400 overflow-x-auto whitespace-nowrap py-0.5">git clone https://github.com/CeBonVieuxAxel/Azot-Browser.git; cd Azot-Browser; npm install; npm run build:setup</code>
-          <button onclick="copyCommand('ps-clone-cmd', this)" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition-colors">
-            Copier
-          </button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- FOOTER MINIMALISTE -->
-  <footer class="relative z-10 border-t border-white/[0.07] py-8 px-4 sm:px-8">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
+  <!-- ========================================================================
+       2. BENCHMARK RAM RÉEL : COMET VS FIREFOX VS AZOT
+       ======================================================================== -->
+  <section id="benchmark" class="py-20 px-5 sm:px-8 max-w-5xl mx-auto">
+    <div class="reveal-up flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
       <div>
-        Azot v1.1.0 — Créé par <a href="https://github.com/CeBonVieuxAxel" target="_blank" rel="noopener noreferrer" class="text-white font-medium hover:underline">Axel LEFEBVRE</a>
+        <span class="font-mono-code text-xs uppercase tracking-widest text-[var(--badge-ok)]">Gestionnaire des tâches Windows</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1">15× plus léger.</h2>
       </div>
-      <a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="font-mono hover:text-white transition-colors">
-        https://github.com/CeBonVieuxAxel/Azot-Browser
-      </a>
+      <div class="inline-flex p-1 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] self-start">
+        <button id="bench-mode-hib" onclick="setBenchMode('hibernation')" class="px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold bg-[var(--site-accent)] text-[var(--site-accent-ink)] transition cursor-pointer">
+          Hibernation extrême
+        </button>
+        <button id="bench-mode-idle" onclick="setBenchMode('idle')" class="px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold text-[var(--site-muted)] transition cursor-pointer">
+          Standard
+        </button>
+      </div>
     </div>
-  </footer>
 
-  <!-- MODALE PALETTE DE COMMANDE INTERACTIVE (⌘L) -->
-  <div id="command-palette-overlay" class="fixed inset-0 z-50 hidden items-start justify-center pt-28 px-4 bg-black/70 backdrop-blur-md" onclick="closeCommandPalette(event)">
-    <div class="command-modal-enter w-full max-w-xl rounded-2xl bg-[#0D0D10]/95 border border-white/15 shadow-[0_30px_90px_rgba(0,0,0,0.9)] overflow-hidden" onclick="event.stopPropagation()">
-      <div class="flex items-center px-4 py-3.5 border-b border-white/10 gap-3">
-        <svg class="w-4 h-4 text-zinc-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    <div class="reveal-up rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] p-6 sm:p-8 space-y-6">
+      <!-- Comet (Perplexity) -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="font-display font-bold">Comet</span>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">18 processus</span>
+          </div>
+          <span class="font-mono-code font-bold text-red-400">1 118,5 Mo</span>
+        </div>
+        <div class="h-3.5 rounded-full bg-[var(--site-bg)] border border-[var(--site-border)] overflow-hidden p-0.5">
+          <div id="bar-comet" data-target="100" class="ram-bar-fill h-full rounded-full bg-red-500/80"></div>
+        </div>
+      </div>
+
+      <!-- Firefox -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="font-display font-bold">Firefox</span>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">10 processus</span>
+          </div>
+          <span class="font-mono-code font-bold text-amber-400">750,3 Mo</span>
+        </div>
+        <div class="h-3.5 rounded-full bg-[var(--site-bg)] border border-[var(--site-border)] overflow-hidden p-0.5">
+          <div id="bar-firefox" data-target="67" class="ram-bar-fill h-full rounded-full bg-amber-400/80"></div>
+        </div>
+      </div>
+
+      <!-- Azot Browser -->
+      <div class="space-y-2 pt-2 border-t border-[var(--site-border)]">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="font-display font-bold text-[var(--badge-ok)]">Azot Browser v1.1</span>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">6 processus</span>
+          </div>
+          <span id="bench-azot-val" class="font-mono-code font-bold text-[var(--badge-ok)]">74,9 Mo</span>
+        </div>
+        <div class="h-4 rounded-full bg-[var(--site-bg)] border border-[var(--badge-ok)]/50 overflow-hidden p-0.5">
+          <div id="bar-azot" data-target="7.2" class="ram-bar-fill h-full rounded-full bg-[var(--badge-ok)]"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       3. LES 4 PILIERS D'AZOT (ZÉRO BLOAT DE TEXTE)
+       ======================================================================== -->
+  <section id="features" class="py-16 px-5 sm:px-8 max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- Pilier 1 : Host intégré -->
+      <div class="reveal-up rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 sm:p-7 flex flex-col justify-between gap-5 transition">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-solid fa-tower-broadcast text-sm"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)] text-[var(--badge-ok)]">Première mondiale</span>
+        </div>
+        <div>
+          <h3 class="font-display text-xl font-bold">Azot Host intégré</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Publiez un dossier local en HTTPS public en un clic. Zéro terminal.</p>
+        </div>
+      </div>
+
+      <!-- Pilier 2 : Hibernation extrême -->
+      <div class="reveal-up rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 sm:p-7 flex flex-col justify-between gap-5 transition" style="transition-delay: 80ms;">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-regular fa-snowflake text-sm"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)]">74,9 Mo</span>
+        </div>
+        <div>
+          <h3 class="font-display text-xl font-bold">Hibernation extrême</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Détruit les processus inactifs en continu pour préserver votre RAM.</p>
+        </div>
+      </div>
+
+      <!-- Pilier 3 : Minimaliste mais complet -->
+      <div class="reveal-up rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 sm:p-7 flex flex-col justify-between gap-5 transition" style="transition-delay: 140ms;">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-solid fa-puzzle-piece text-sm"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)]">.CRX & Shield</span>
+        </div>
+        <div>
+          <h3 class="font-display text-xl font-bold">Minimaliste mais complet</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Extensions Chrome, bloqueur natif et barre masquable façon Windows.</p>
+        </div>
+      </div>
+
+      <!-- Pilier 4 : Français & Sans télémétrie -->
+      <div class="reveal-up rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 sm:p-7 flex flex-col justify-between gap-5 transition" style="transition-delay: 200ms;">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-solid fa-glasses text-sm"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)]">🇫🇷 0 Télémétrie</span>
+        </div>
+        <div>
+          <h3 class="font-display text-xl font-bold">Souverain & Privé</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Conçu en France. Navigation privée 100 % en RAM, sans aucune trace disque.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       4. ANIMATION FINALE CHORÉGRAPHIÉE AU SCROLL (STYLE ANTHROPIC)
+       ======================================================================== -->
+  <section id="anthropic-finale">
+    <div class="finale-sticky px-5">
+      <div class="finale-halo" id="finale-halo"></div>
+
+      <!-- Symbole orbital géant dessiné dynamiquement par le scroll -->
+      <div class="relative z-10 flex flex-col items-center gap-6">
+        <svg id="finale-svg" width="128" height="128" viewBox="0 0 100 100" fill="none">
+          <circle id="finale-ring" class="finale-ring-path" cx="50" cy="50" r="38" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+          <line id="finale-axis" class="finale-axis-path" x1="32" y1="60" x2="68" y2="40" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+          <circle id="finale-n1" class="finale-node" cx="32" cy="60" r="8.5" fill="currentColor"/>
+          <circle id="finale-n2" class="finale-node" cx="68" cy="40" r="8.5" fill="currentColor"/>
         </svg>
-        <input
-          id="palette-input"
-          type="text"
-          placeholder="Saisir une URL ou une commande Azot..."
-          class="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
-          onkeydown="handlePaletteKey(event)"
-        />
-        <kbd class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/10 text-zinc-400">ESC</kbd>
-      </div>
-      <div class="p-2 space-y-1 text-xs">
-        <button onclick="executePaletteAction('Nouvel onglet ouvert')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/[0.07] text-zinc-300 hover:text-white transition-colors">
-          <span>+ Ouvrir un nouvel onglet</span>
-          <kbd class="font-mono text-[10px] text-zinc-500">⌘T</kbd>
-        </button>
-        <button onclick="closeCommandPalette(); toggleMockHostView();" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/[0.07] text-zinc-300 hover:text-white transition-colors">
-          <span>Ouvrir Azot Host (Hébergement Local &amp; Public)</span>
-          <kbd class="font-mono text-[10px] text-zinc-500">Host</kbd>
-        </button>
-        <button onclick="executePaletteAction('Azot Shield : 142 pubs bloquées · 19.8s gagnées')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/[0.07] text-zinc-300 hover:text-white transition-colors">
-          <span>Statut Azot Shield &amp; VirusTotal Scanner</span>
-          <kbd class="font-mono text-[10px] text-zinc-500">Actif</kbd>
-        </button>
+
+        <!-- Typographie cinétique convergente -->
+        <div class="flex items-center justify-center gap-3 sm:gap-5 font-display text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight">
+          <span id="finale-w-left" class="finale-word-left">Reprenez</span>
+          <span id="finale-w-right" class="finale-word-right">l'air.</span>
+        </div>
+
+        <div id="finale-cta-box" class="flex flex-col items-center gap-3 pt-4 opacity-0 transition-opacity duration-300">
+          <a href="#top" onclick="notifyPreview('Téléchargement Azot-Setup-1.1.0.exe')" class="px-7 py-4 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-base flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95">
+            <i class="fa-brands fa-windows text-lg"></i>
+            <span>Télécharger Azot v1.1</span>
+          </a>
+          <span class="font-mono-code text-xs text-[var(--site-muted)]">Windows 10 / 11 · 64-bit · Gratuit & Sans télémétrie</span>
+        </div>
       </div>
     </div>
-  </div>
-
-  <!-- NOTIFICATION GLOBALE TÉLÉCHARGEMENT -->
-  <div id="global-toast" class="fixed bottom-6 right-6 z-50 glass-pill px-4 py-3 rounded-2xl text-xs text-white flex items-center gap-3 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-    <span id="global-toast-text">Préparation de l'installeur...</span>
-  </div>
+  </section>
 
   <script>
-    // =========================================================================
-    // 1. COURBES TOPOGRAPHIQUES ONDULANTES EN ARRIÈRE-PLAN (Style Image)
-    // =========================================================================
-    (function initTopoWaves() {
-      const canvas = document.getElementById('topo-canvas');
-      const ctx = canvas.getContext('2d');
-      let w, h, t = 0;
+    /* ==========================================================================
+       1. SYNCHRONISATION THÈME (PREVIEW AZOT -> SITE ENTIER)
+       ========================================================================== */
+    function syncTheme(themeName) {
+      document.documentElement.setAttribute('data-theme', themeName);
+      notifyPreview('Thème : ' + themeName.toUpperCase());
+    }
 
-      function resize() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
+    function notifyPreview(text) {
+      const toast = document.getElementById('preview-toast');
+      if (!toast) return;
+      toast.textContent = text;
+      toast.style.opacity = '1';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 1600);
+    }
+
+    /* ==========================================================================
+       2. EFFET 3D TILT INTERACTIF SUR LA FENÊTRE AZOT
+       ========================================================================== */
+    let isFlatMode = false;
+    const stage3D = document.getElementById('azot-3d-stage');
+    const card3D = document.getElementById('azot-3d-card');
+    const sheen = document.getElementById('specular-sheen');
+
+    function toggle3DFlat() {
+      isFlatMode = !isFlatMode;
+      const label = document.getElementById('toggle-3d-label');
+      if (isFlatMode) {
+        card3D.classList.add('flat-mode');
+        label.textContent = 'Vue Plate';
+      } else {
+        card3D.classList.remove('flat-mode');
+        card3D.style.transform = 'rotateY(-9deg) rotateX(4deg)';
+        label.textContent = 'Vue 3D Active';
       }
-      window.addEventListener('resize', resize);
-      resize();
+    }
 
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        ctx.lineWidth = 1;
+    if (stage3D && card3D) {
+      stage3D.addEventListener('mousemove', (e) => {
+        if (isFlatMode) return;
+        const rect = stage3D.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = (e.clientY - rect.top) / rect.height;
+        const rotY = (nx - 0.5) * 18;
+        const rotX = (0.5 - ny) * 12;
+        card3D.style.transform = `rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+        if (sheen) {
+          sheen.style.setProperty('--mx', `${Math.round(nx * 100)}%`);
+          sheen.style.setProperty('--my', `${Math.round(ny * 100)}%`);
+        }
+      });
 
-        const lineCount = 34;
-        for (let i = 0; i < lineCount; i++) {
-          const progress = i / lineCount;
-          ctx.strokeStyle = `rgba(255, 255, 255, ${0.018 + Math.sin(progress * Math.PI) * 0.032})`;
-          ctx.beginPath();
+      stage3D.addEventListener('mouseleave', () => {
+        if (isFlatMode) return;
+        card3D.style.transform = 'rotateY(-9deg) rotateX(4deg)';
+      });
+    }
 
-          for (let x = 0; x <= w; x += 28) {
-            const nx = x / w;
-            const wave1 = Math.sin(nx * 4.2 + t * 0.4 + i * 0.16) * 55;
-            const wave2 = Math.cos(nx * 2.4 - t * 0.25 + i * 0.11) * 38;
-            const y = h * (0.28 + progress * 0.55) + wave1 + wave2;
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+    /* ==========================================================================
+       3. INTERACTIONS EN DIRECT DANS LA PREVIEW AZOT
+       ========================================================================== */
+    let previewHibernation = true;
+    let previewRam = 74.9;
+    let shieldCount = 263;
+
+    function openPreviewPanel(name) {
+      ['home', 'host', 'settings', 'extensions', 'history'].forEach(p => {
+        const el = document.getElementById('preview-pane-' + p);
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      const target = document.getElementById('preview-pane-' + name);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.add('flex');
+      }
+    }
+
+    function addPreviewTab(isPrivate) {
+      const list = document.getElementById('preview-tabs-list');
+      if (!list) return;
+      const item = document.createElement('div');
+      item.className = 'azot-tab-pill azot-tab-inactive';
+      item.innerHTML = `
+        <div class="flex items-center gap-1.5 truncate">
+          <i class="fa-solid ${isPrivate ? 'fa-glasses text-[var(--badge-ok)]' : 'fa-globe'} text-[10px]"></i>
+          <span class="truncate">${isPrivate ? 'Privé (RAM)' : 'Nouvel onglet'}</span>
+        </div>
+        <span onclick="this.parentElement.remove()" class="hover:text-red-400 text-xs">×</span>
+      `;
+      list.appendChild(item);
+      if (!previewHibernation) {
+        previewRam = Math.min(240, previewRam + 28);
+        document.getElementById('preview-ram-val').textContent = previewRam.toFixed(1).replace('.', ',');
+      }
+      notifyPreview(isPrivate ? 'Onglet Privé (100% RAM)' : 'Nouvel onglet');
+    }
+
+    function togglePreviewHibernation() {
+      previewHibernation = !previewHibernation;
+      const status = document.getElementById('preview-hib-status');
+      const ramEl = document.getElementById('preview-ram-val');
+      if (previewHibernation) {
+        previewRam = 74.9;
+        status.textContent = 'Actif';
+        status.className = 'text-[var(--badge-ok)] font-mono-code text-[9.5px] font-bold';
+        notifyPreview('Hibernation extrême : 74,9 Mo');
+      } else {
+        previewRam = 149.1;
+        status.textContent = 'Off';
+        status.className = 'text-[var(--site-muted)] font-mono-code text-[9.5px] font-bold';
+        notifyPreview('Mode standard : 149,1 Mo');
+      }
+      ramEl.textContent = previewRam.toFixed(1).replace('.', ',');
+      ramPoints.push(previewRam);
+      if (ramPoints.length > 28) ramPoints.shift();
+    }
+
+    function incrementShield() {
+      shieldCount += 3;
+      document.getElementById('preview-shield-count').textContent = shieldCount;
+      notifyPreview('Trackers bloqués : ' + shieldCount);
+    }
+
+    function syncSearch(val) {
+      document.getElementById('preview-omnibox').value = val;
+      document.getElementById('preview-center-search').value = val;
+      openPreviewPanel('home');
+      notifyPreview('Recherche : ' + val);
+    }
+
+    let previewHostActive = false;
+    function togglePreviewHost() {
+      previewHostActive = !previewHostActive;
+      const urlEl = document.getElementById('preview-host-url');
+      const flowEl = document.getElementById('preview-host-flow');
+      const btn = document.getElementById('preview-host-btn');
+      if (previewHostActive) {
+        urlEl.textContent = 'https://azot-' + Math.floor(1000 + Math.random() * 9000) + '.trycloudflare.com';
+        urlEl.style.color = 'var(--badge-ok)';
+        flowEl.classList.remove('hidden');
+        btn.textContent = 'Arrêter';
+        notifyPreview('Tunnel HTTPS actif');
+      } else {
+        urlEl.textContent = '—';
+        urlEl.style.color = 'var(--site-muted)';
+        flowEl.classList.add('hidden');
+        btn.textContent = 'Déployer';
+      }
+    }
+
+    /* ==========================================================================
+       4. GRAPHE RAM & TOILE D'ARAIGNÉE DANS LA PREVIEW
+       ========================================================================== */
+    const ramPoints = Array.from({ length: 28 }, (_, i) => (i < 10 ? 142 : 74.9));
+
+    function drawPreviewRam() {
+      const c = document.getElementById('preview-ram-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const ok = getComputedStyle(document.documentElement).getPropertyValue('--badge-ok').trim() || '#10b981';
+      const border = getComputedStyle(document.documentElement).getPropertyValue('--site-border').trim() || '#20202a';
+
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      [0.33, 0.66].forEach(r => {
+        ctx.beginPath();
+        ctx.moveTo(0, h * r);
+        ctx.lineTo(w, h * r);
+        ctx.stroke();
+      });
+
+      const stepX = w / (ramPoints.length - 1);
+      const pts = ramPoints.map((v, i) => {
+        const norm = Math.max(0.1, Math.min(0.95, (v - 50) / 160));
+        return { x: i * stepX, y: h - 3 - norm * (h - 6) };
+      });
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, ok + '55');
+      grad.addColorStop(1, ok + '00');
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, h);
+      pts.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(pts[pts.length - 1].x, h);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      pts.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.strokeStyle = ok;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      const last = pts[pts.length - 1];
+      ctx.beginPath();
+      ctx.arc(last.x - 2, last.y, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = ok;
+      ctx.fill();
+
+      requestAnimationFrame(drawPreviewRam);
+    }
+
+    setInterval(() => {
+      const jitter = (Math.random() - 0.5) * 1.4;
+      const val = Math.max(68, previewRam + jitter);
+      ramPoints.push(val);
+      if (ramPoints.length > 28) ramPoints.shift();
+      const el = document.getElementById('preview-ram-val');
+      if (el) el.textContent = val.toFixed(1).replace('.', ',');
+    }, 1200);
+
+    // Toile d'araignée de la preview
+    let spiderNodes = [];
+    const spiderMouse = { x: -999, y: -999 };
+
+    function initPreviewSpider() {
+      const c = document.getElementById('preview-spider-canvas');
+      if (!c || !c.parentElement) return;
+      c.width = c.parentElement.clientWidth || 460;
+      c.height = c.parentElement.clientHeight || 480;
+      spiderNodes = Array.from({ length: 28 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35
+      }));
+
+      c.addEventListener('mousemove', (e) => {
+        const r = c.getBoundingClientRect();
+        spiderMouse.x = e.clientX - r.left;
+        spiderMouse.y = e.clientY - r.top;
+      });
+      c.addEventListener('mouseleave', () => {
+        spiderMouse.x = -999;
+        spiderMouse.y = -999;
+      });
+    }
+
+    function pulsePreviewSpider() {
+      spiderNodes.forEach(n => {
+        n.vx *= 2.4;
+        n.vy *= 2.4;
+        setTimeout(() => { n.vx *= 0.42; n.vy *= 0.42; }, 500);
+      });
+      notifyPreview('Toile réactive');
+    }
+
+    function loopPreviewSpider() {
+      const c = document.getElementById('preview-spider-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const rgb = getComputedStyle(document.documentElement).getPropertyValue('--mesh-rgb').trim() || '255, 255, 255';
+
+      for (let i = 0; i < spiderNodes.length; i++) {
+        const n = spiderNodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > c.width) n.vx *= -1;
+        if (n.y < 0 || n.y > c.height) n.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb}, 0.4)`;
+        ctx.fill();
+
+        for (let j = i + 1; j < spiderNodes.length; j++) {
+          const m = spiderNodes[j];
+          const d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 115) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / 115) * 0.2})`;
+            ctx.stroke();
           }
+        }
+
+        const md = Math.hypot(n.x - spiderMouse.x, n.y - spiderMouse.y);
+        if (md < 130) {
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(spiderMouse.x, spiderMouse.y);
+          ctx.strokeStyle = `rgba(${rgb}, ${(1 - md / 130) * 0.45})`;
           ctx.stroke();
         }
-        t += 0.008;
-        requestAnimationFrame(draw);
       }
-      draw();
-    })();
-
-    // =========================================================================
-    // 2. SCÈNE 3D THREE.JS : SPHÈRES OBSIDIENNE & VERRE FUMÉ RÉACTIVES AU CURSEUR
-    // =========================================================================
-    window.azot3DScene = {};
-
-    (function initThreeSpheres() {
-      const canvas = document.getElementById('three-canvas');
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.z = 16;
-
-      // Éclairage studio monochrome (rim light blanc froid + lumière douce)
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
-      scene.add(ambientLight);
-
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-      keyLight.position.set(8, 10, 12);
-      scene.add(keyLight);
-
-      const rimLight = new THREE.DirectionalLight(0xd4d4d8, 0.95);
-      rimLight.position.set(-10, -6, -8);
-      scene.add(rimLight);
-
-      const pointGlow = new THREE.PointLight(0xffffff, 1.15, 32);
-      pointGlow.position.set(2, 1, 6);
-      scene.add(pointGlow);
-
-      // Deux matériaux fidèles à l'image : Obsidienne mate & Verre fumé translucide
-      const matteObsidianMat = new THREE.MeshStandardMaterial({
-        color: 0x111114,
-        roughness: 0.32,
-        metalness: 0.72,
-      });
-
-      const smokyGlassMat = new THREE.MeshPhysicalMaterial({
-        color: 0x71717a,
-        roughness: 0.14,
-        metalness: 0.1,
-        transparent: true,
-        opacity: 0.48,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.12,
-      });
-
-      window.azot3DScene = {
-        keyLight,
-        rimLight,
-        pointGlow,
-        matteObsidianMat,
-        smokyGlassMat
-      };
-
-      const sphereGeo = new THREE.SphereGeometry(1, 32, 32);
-      const spheres = [];
-      const sphereConfigs = [
-        { x: -1.3, y: 4.1,  z: 2.6, r: 0.26, type: 'glass' },
-        { x: 4.5,  y: 4.2,  z: 1.2, r: 1.15, type: 'glass' },
-        { x: 7.4,  y: 2.1,  z: 2.8, r: 0.92, type: 'glass' },
-        { x: 6.4,  y: -1.9, z: 1.4, r: 1.25, type: 'glass' },
-        { x: -0.3, y: -4.2, z: 4.5, r: 0.62, type: 'glass' },
-        { x: 3.3,  y: -4.3, z: 3.2, r: 0.30, type: 'matte' },
-        { x: 8.1,  y: -3.2, z: 2.0, r: 0.48, type: 'glass' },
-        { x: -6.2, y: 3.2,  z: -2.0, r: 0.95, type: 'glass' },
-      ];
-
-      sphereConfigs.forEach((cfg, idx) => {
-        const mesh = new THREE.Mesh(
-          sphereGeo,
-          cfg.type === 'matte' ? matteObsidianMat : smokyGlassMat
-        );
-        mesh.scale.setScalar(cfg.r);
-        mesh.position.set(cfg.x, cfg.y, cfg.z);
-        scene.add(mesh);
-
-        spheres.push({
-          mesh,
-          baseX: cfg.x,
-          baseY: cfg.y,
-          baseZ: cfg.z,
-          vx: 0,
-          vy: 0,
-          phase: idx * 0.9,
-          speed: 0.45 + (idx % 4) * 0.14
-        });
-      });
-
-      // Particules poussière lumineuse
-      const starCount = 110;
-      const starPositions = new Float32Array(starCount * 3);
-      for (let i = 0; i < starCount * 3; i += 3) {
-        starPositions[i] = (Math.random() - 0.5) * 26;
-        starPositions[i + 1] = (Math.random() - 0.5) * 16;
-        starPositions[i + 2] = (Math.random() - 0.5) * 10;
-      }
-      const starGeo = new THREE.BufferGeometry();
-      starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-      const starMat = new THREE.PointsMaterial({
-        color: 0xffffff,
-        size: 0.055,
-        transparent: true,
-        opacity: 0.55
-      });
-      const stars = new THREE.Points(starGeo, starMat);
-      scene.add(stars);
-
-      // Suivi curseur en coordonnées monde 3D
-      const mouseNDC = new THREE.Vector2(999, 999);
-      const targetCam = { x: 0, y: 0 };
-
-      window.addEventListener('mousemove', (e) => {
-        mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
-        mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
-        targetCam.x = mouseNDC.x * 0.65;
-        targetCam.y = mouseNDC.y * 0.45;
-      });
-
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-
-      const clock = new THREE.Clock();
-
-      function animate() {
-        const elapsed = clock.getElapsedTime();
-
-        // Parallaxe fluide caméra
-        camera.position.x += (targetCam.x - camera.position.x) * 0.05;
-        camera.position.y += (targetCam.y - camera.position.y) * 0.05;
-        camera.lookAt(0, 0, 0);
-
-        // Conversion approximative curseur vers plan z=2
-        const cursorWorldX = mouseNDC.x * 9.5;
-        const cursorWorldY = mouseNDC.y * 5.5;
-
-        spheres.forEach((s) => {
-          const floatX = Math.sin(elapsed * s.speed + s.phase) * 0.25;
-          const floatY = Math.cos(elapsed * s.speed * 0.85 + s.phase) * 0.28;
-
-          const targetX = s.baseX + floatX;
-          const targetY = s.baseY + floatY;
-
-          // Répulsion élastique par le curseur
-          const dx = s.mesh.position.x - cursorWorldX;
-          const dy = s.mesh.position.y - cursorWorldY;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          const repelRadius = 3.2;
-
-          if (dist < repelRadius && dist > 0.001) {
-            const force = (1 - dist / repelRadius) * 0.14;
-            s.vx += (dx / dist) * force;
-            s.vy += (dy / dist) * force;
-          }
-
-          // Force de rappel ressort vers position orbitale
-          s.vx += (targetX - s.mesh.position.x) * 0.035;
-          s.vy += (targetY - s.mesh.position.y) * 0.035;
-
-          // Amortissement
-          s.vx *= 0.86;
-          s.vy *= 0.86;
-
-          s.mesh.position.x += s.vx;
-          s.mesh.position.y += s.vy;
-        });
-
-        stars.rotation.y = elapsed * 0.015;
-        renderer.render(scene, camera);
-        requestAnimationFrame(animate);
-      }
-      animate();
-    })();
-
-    // =========================================================================
-    // 3. ATOMES FLOTTANTS À L'INTÉRIEUR DU MOCKUP DU NAVIGATEUR
-    // =========================================================================
-    window.mockAtomColor = '255, 255, 255';
-
-    (function initMockInnerCanvas() {
-      const canvas = document.getElementById('mock-inner-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      let atoms = [];
-
-      function resize() {
-        const rect = canvas.parentElement.getBoundingClientRect();
-        canvas.width = rect.width || 600;
-        canvas.height = rect.height || 400;
-        atoms = Array.from({ length: 18 }, () => ({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          r: 2.5 + Math.random() * 6.5,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: (Math.random() - 0.5) * 0.35,
-          alpha: 0.18 + Math.random() * 0.45
-        }));
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      function loop() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        atoms.forEach((a) => {
-          a.x += a.vx;
-          a.y += a.vy;
-          if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
-          if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
-
-          const grad = ctx.createRadialGradient(
-            a.x - a.r * 0.3, a.y - a.r * 0.3, a.r * 0.1,
-            a.x, a.y, a.r
-          );
-          grad.addColorStop(0, `rgba(${window.mockAtomColor}, ${a.alpha})`);
-          grad.addColorStop(0.6, `rgba(${window.mockAtomColor}, ${a.alpha * 0.35})`);
-          grad.addColorStop(1, 'rgba(15, 15, 18, 0)');
-
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        requestAnimationFrame(loop);
-      }
-      loop();
-    })();
-
-    // =========================================================================
-    // 4. INTERACTIONS DU MOCKUP 3D (Inclinaison curseur, onglets, recherche, Azot Host)
-    // =========================================================================
-    const browserFrame = document.getElementById('browser-3d-frame');
-    const browserStage = document.getElementById('browser-stage');
-
-    if (browserStage && browserFrame) {
-      browserStage.addEventListener('mousemove', (e) => {
-        if (window.innerWidth < 640) return;
-        const rect = browserStage.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        const rotY = -17 + nx * 6;
-        const rotX = 6 - ny * 5;
-        browserFrame.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg) rotateZ(-2.2deg)`;
-      });
-
-      browserStage.addEventListener('mouseleave', () => {
-        if (window.innerWidth < 640) return;
-        browserFrame.style.transform = `rotateY(-17deg) rotateX(6deg) rotateZ(-2.2deg)`;
-      });
+      requestAnimationFrame(loopPreviewSpider);
     }
 
-    let mockTabs = ['Nouvel onglet'];
-    let activeTabIndex = 0;
-    let sidebarCollapsed = false;
-    let mockHostOpen = false;
-    let mockHostMode = 'local';
+    /* ==========================================================================
+       5. BENCHMARK RAM INTERACTIF & REVEAL AU SCROLL
+       ========================================================================== */
+    function setBenchMode(mode) {
+      const btnHib = document.getElementById('bench-mode-hib');
+      const btnIdle = document.getElementById('bench-mode-idle');
+      const barAzot = document.getElementById('bar-azot');
+      const valAzot = document.getElementById('bench-azot-val');
 
-    function toggleMockSidebar() {
-      const sb = document.getElementById('mock-sidebar');
-      const labels = sb.querySelectorAll('.sidebar-label');
-      sidebarCollapsed = !sidebarCollapsed;
-      if (sidebarCollapsed) {
-        sb.classList.remove('w-44', 'sm:w-52');
-        sb.classList.add('w-12');
-        labels.forEach(el => el.classList.add('hidden'));
+      if (mode === 'hibernation') {
+        btnHib.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold bg-[var(--site-accent)] text-[var(--site-accent-ink)] transition cursor-pointer';
+        btnIdle.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold text-[var(--site-muted)] transition cursor-pointer';
+        barAzot.style.width = '7.2%';
+        valAzot.textContent = '74,9 Mo';
       } else {
-        sb.classList.add('w-44', 'sm:w-52');
-        sb.classList.remove('w-12');
-        labels.forEach(el => el.classList.remove('hidden'));
+        btnIdle.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold bg-[var(--site-accent)] text-[var(--site-accent-ink)] transition cursor-pointer';
+        btnHib.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold text-[var(--site-muted)] transition cursor-pointer';
+        barAzot.style.width = '13.5%';
+        valAzot.textContent = '149,1 Mo';
       }
     }
 
-    function toggleMockHostView() {
-      mockHostOpen = !mockHostOpen;
-      const homeView = document.getElementById('mock-home-view');
-      const hostView = document.getElementById('mock-host-view');
-      if (mockHostOpen) {
-        homeView.classList.add('hidden');
-        hostView.classList.remove('hidden');
-        showMockToast('Azot Host · Serveur actif');
-      } else {
-        hostView.classList.add('hidden');
-        homeView.classList.remove('hidden');
-      }
-    }
-
-    function scrollToHostPreview() {
-      document.getElementById('browser-stage')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (!mockHostOpen) toggleMockHostView();
-    }
-
-    function setMockHostMode(mode) {
-      mockHostMode = mode;
-      const btnLocal = document.getElementById('mock-mode-local');
-      const btnOnline = document.getElementById('mock-mode-online');
-      const badge = document.getElementById('mock-host-status-badge');
-      const label = document.getElementById('mock-host-url-label');
-      const val = document.getElementById('mock-host-url-value');
-
-      if (mode === 'local') {
-        btnLocal.className = 'py-1.5 rounded-lg text-[11px] font-medium bg-white text-black transition-all';
-        btnOnline.className = 'py-1.5 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-white transition-all';
-        badge.textContent = '· Local';
-        label.textContent = 'Réseau local (Wi-Fi / LAN)';
-        val.textContent = 'http://192.168.1.41:4040';
-      } else {
-        btnOnline.className = 'py-1.5 rounded-lg text-[11px] font-medium bg-white text-black transition-all';
-        btnLocal.className = 'py-1.5 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-white transition-all';
-        badge.textContent = '· Public';
-        label.textContent = 'Lien public sécurisé (HTTPS)';
-        val.textContent = 'https://azot-preview.trycloudflare.com';
-      }
-      triggerProgressBar();
-    }
-
-    function copyMockHostUrl() {
-      const val = document.getElementById('mock-host-url-value').textContent;
-      const temp = document.createElement('textarea');
-      temp.value = val;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showMockToast('Adresse copiée !');
-    }
-
-    function renderMockTabs() {
-      const list = document.getElementById('mock-tab-list');
-      const pill = document.getElementById('mock-active-pill');
-      list.innerHTML = '';
-
-      mockTabs.forEach((title, index) => {
-        const btn = document.createElement('button');
-        const isActive = index === activeTabIndex;
-        btn.className = `mock-tab tab-enter w-full h-8 px-2.5 rounded-lg flex items-center justify-between text-xs transition-colors ${isActive ? 'text-white font-medium' : 'text-zinc-400 hover:text-zinc-200'}`;
-        btn.onclick = () => selectMockTab(index, title);
-
-        btn.innerHTML = `
-          <span class="flex items-center gap-2 truncate">
-            <span class="w-1.5 h-1.5 rounded-full shrink-0 transition-colors" style="background-color: ${isActive ? 'var(--preview-accent)' : '#52525b'};"></span>
-            <span class="truncate sidebar-label ${sidebarCollapsed ? 'hidden' : ''}">${title}</span>
-          </span>
-          ${mockTabs.length > 1 ? `<span onclick="closeMockTab(event, ${index})" class="text-zinc-500 hover:text-white px-1 sidebar-label ${sidebarCollapsed ? 'hidden' : ''}">×</span>` : ''}
-        `;
-        list.appendChild(btn);
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          entry.target.querySelectorAll('.ram-bar-fill').forEach(bar => {
+            bar.style.width = bar.dataset.target + '%';
+          });
+        }
       });
+    }, { threshold: 0.18 });
 
-      // Déplacement fluide de la pilule active (36px par slot : 32px hauteur + 4px gap)
-      pill.style.transform = `translateY(${4 + activeTabIndex * 36}px)`;
+    document.querySelectorAll('.reveal-up').forEach(el => revealObserver.observe(el));
 
-      // Simulation de la consommation RAM optimisée (Tab Sleeping)
-      const ramBadge = document.getElementById('mock-ram-badge');
-      if (ramBadge) {
-        ramBadge.textContent = `${128 + mockTabs.length * 14} Mo`;
+    /* ==========================================================================
+       6. CHORÉGRAPHIE FINALE AU SCROLL (STYLE ANTHROPIC)
+       ========================================================================== */
+    function updateAnthropicFinale() {
+      const section = document.getElementById('anthropic-finale');
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      const scrollable = section.offsetHeight - window.innerHeight;
+      if (scrollable <= 0) return;
+
+      const raw = -rect.top / scrollable;
+      const p = Math.max(0, Math.min(1, raw));
+
+      // Tracé du cercle orbital (0 -> 0.55)
+      const ringP = Math.min(1, p / 0.55);
+      const ring = document.getElementById('finale-ring');
+      if (ring) {
+        ring.style.strokeDashoffset = (290 * (1 - ringP)).toFixed(1);
+        ring.style.transform = `rotate(${(-110 + ringP * 110).toFixed(1)}deg)`;
+      }
+
+      // Tracé de l'axe diagonal (0.25 -> 0.65)
+      const axisP = Math.max(0, Math.min(1, (p - 0.25) / 0.4));
+      const axis = document.getElementById('finale-axis');
+      if (axis) axis.style.strokeDashoffset = (56 * (1 - axisP)).toFixed(1);
+
+      // Apparition élastique des 2 nœuds orbitaux (0.45 -> 0.75)
+      const nodeP = Math.max(0, Math.min(1, (p - 0.45) / 0.3));
+      const n1 = document.getElementById('finale-n1');
+      const n2 = document.getElementById('finale-n2');
+      if (n1) n1.style.transform = `scale(${nodeP.toFixed(2)})`;
+      if (n2) n2.style.transform = `scale(${Math.max(0, Math.min(1, (p - 0.52) / 0.28)).toFixed(2)})`;
+
+      // Convergence typographique « Reprenez l'air. » (0.4 -> 0.85)
+      const textP = Math.max(0, Math.min(1, (p - 0.4) / 0.45));
+      const wL = document.getElementById('finale-w-left');
+      const wR = document.getElementById('finale-w-right');
+      if (wL) {
+        wL.style.transform = `translateX(${(-70 * (1 - textP)).toFixed(1)}px)`;
+        wL.style.opacity = textP.toFixed(2);
+      }
+      if (wR) {
+        wR.style.transform = `translateX(${(70 * (1 - textP)).toFixed(1)}px)`;
+        wR.style.opacity = textP.toFixed(2);
+      }
+
+      // Halo lumineux + CTA final (0.75 -> 1.0)
+      const halo = document.getElementById('finale-halo');
+      if (halo) {
+        halo.style.transform = `scale(${(0.5 + p * 0.7).toFixed(2)})`;
+        halo.style.opacity = (0.15 + p * 0.85).toFixed(2);
+      }
+      const cta = document.getElementById('finale-cta-box');
+      if (cta) {
+        cta.style.opacity = p > 0.78 ? '1' : '0';
+        cta.style.pointerEvents = p > 0.78 ? 'auto' : 'none';
       }
     }
 
-    function selectMockTab(index, title) {
-      activeTabIndex = index;
-      if (mockHostOpen) toggleMockHostView();
-      renderMockTabs();
-      showMockToast(`Onglet : ${title}`);
-    }
-
-    function addMockTab() {
-      if (mockHostOpen) toggleMockHostView();
-      if (mockTabs.length >= 4) {
-        mockTabs = ['Nouvel onglet'];
-        activeTabIndex = 0;
-      } else {
-        const samples = ['github.com/azot', 'duckduckgo.com', 'Azot Docs'];
-        const nextName = samples[(mockTabs.length - 1) % samples.length];
-        mockTabs.push(nextName);
-        activeTabIndex = mockTabs.length - 1;
-      }
-      renderMockTabs();
-      triggerProgressBar();
-    }
-
-    function closeMockTab(e, index) {
-      e.stopPropagation();
-      if (mockTabs.length <= 1) return;
-      mockTabs.splice(index, 1);
-      if (activeTabIndex >= mockTabs.length) activeTabIndex = mockTabs.length - 1;
-      renderMockTabs();
-    }
-
-    function triggerMockReload(btn) {
-      const svg = btn.querySelector('.reload-svg');
-      svg.style.transform = 'rotate(360deg)';
-      setTimeout(() => { svg.style.transform = 'rotate(0deg)'; }, 520);
-      triggerProgressBar();
-      const countEl = document.getElementById('mock-shield-count');
-      countEl.textContent = String(parseInt(countEl.textContent, 10) + 1);
-    }
-
-    function triggerProgressBar() {
-      const bar = document.getElementById('mock-progress-bar');
-      bar.style.opacity = '1';
-      bar.style.width = '75%';
-      setTimeout(() => {
-        bar.style.width = '100%';
-        setTimeout(() => {
-          bar.style.opacity = '0';
-          bar.style.width = '0%';
-        }, 220);
-      }, 250);
-    }
-
-    function handleMockSearch(e) {
-      e.preventDefault();
-      const input = document.getElementById('mock-search-input');
-      const val = input.value.trim();
-      if (!val) return;
-      mockTabs[activeTabIndex] = val;
-      renderMockTabs();
-      triggerProgressBar();
-      showMockToast(`Navigation → ${val}`);
-      input.value = '';
-    }
-
-    function mockNavAction(label) {
-      triggerProgressBar();
-      showMockToast(label);
-    }
-
-    let mockToastTimer;
-    function showMockToast(msg) {
-      const toast = document.getElementById('mock-toast');
-      toast.textContent = msg;
-      toast.style.opacity = '1';
-      clearTimeout(mockToastTimer);
-      mockToastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 1800);
-    }
-
-    // =========================================================================
-    // 5. THEME STUDIO EN DIRECT (UI + Mockup 3D + Scène Three.js)
-    // =========================================================================
-    const themePresets = {
-      noir: {
-        name: 'azot-noir.azot-theme.json',
-        siteBg: '#060607',
-        bg: '#08080A',
-        sidebar: '#0B0B0D',
-        accent: '#FFFFFF',
-        rgb: '255, 255, 255',
-        glowHex: 0xffffff,
-        glassHex: 0x71717a,
-        obsidianHex: 0x111114
-      },
-      oled: {
-        name: 'oled-pitch.azot-theme.json',
-        siteBg: '#000000',
-        bg: '#000000',
-        sidebar: '#020203',
-        accent: '#D4D4D8',
-        rgb: '212, 212, 216',
-        glowHex: 0xd4d4d8,
-        glassHex: 0x52525b,
-        obsidianHex: 0x070708
-      },
-      smoke: {
-        name: 'silver-ice.azot-theme.json',
-        siteBg: '#07090E',
-        bg: '#0B0F17',
-        sidebar: '#0E131D',
-        accent: '#7DD3FC',
-        rgb: '125, 211, 252',
-        glowHex: 0x7dd3fc,
-        glassHex: 0x38bdf8,
-        obsidianHex: 0x0f172a
-      },
-      emerald: {
-        name: 'obsidian-mint.azot-theme.json',
-        siteBg: '#050907',
-        bg: '#070D0A',
-        sidebar: '#0A120E',
-        accent: '#6EE7B7',
-        rgb: '110, 231, 183',
-        glowHex: 0x6ee7b7,
-        glassHex: 0x34d399,
-        obsidianHex: 0x091510
-      }
-    };
-
-    function hexToRgbTuple(hex) {
-      const clean = hex.replace('#', '');
-      const num = parseInt(clean, 16);
-      return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
-    }
-
-    function updateThreeSceneColors(glowHex, glassHex, obsidianHex) {
-      const s = window.azot3DScene;
-      if (!s || !s.pointGlow) return;
-      s.pointGlow.color.setHex(glowHex);
-      s.rimLight.color.setHex(glowHex);
-      s.smokyGlassMat.color.setHex(glassHex);
-      s.matteObsidianMat.color.setHex(obsidianHex);
-    }
-
-    function setActivePresetButton(activeKey) {
-      document.querySelectorAll('.theme-preset-btn').forEach(btn => {
-        const isCurrent = btn.dataset.preset === activeKey;
-        btn.classList.toggle('bg-white/[0.08]', isCurrent);
-        btn.classList.toggle('ring-2', isCurrent);
-        btn.classList.toggle('ring-white', isCurrent);
-        btn.classList.toggle('border-white/30', isCurrent);
-        btn.classList.toggle('bg-white/[0.03]', !isCurrent);
-        btn.classList.toggle('border-white/10', !isCurrent);
-      });
-    }
-
-    function applyThemePreset(key) {
-      const preset = themePresets[key];
-      if (!preset) return;
-
-      const root = document.documentElement;
-      root.style.setProperty('--bg-base', preset.siteBg);
-      root.style.setProperty('--preview-bg', preset.bg);
-      root.style.setProperty('--preview-sidebar', preset.sidebar);
-      root.style.setProperty('--preview-accent', preset.accent);
-      root.style.setProperty('--accent-color', preset.accent);
-      root.style.setProperty('--accent-rgb', preset.rgb);
-      window.mockAtomColor = preset.rgb;
-
-      const jsonNameEl = document.getElementById('theme-json-name');
-      if (jsonNameEl) jsonNameEl.textContent = preset.name;
-
-      updateThreeSceneColors(preset.glowHex, preset.glassHex, preset.obsidianHex);
-      setActivePresetButton(key);
-    }
-
-    function applyCustomThemeColor(hex) {
-      const rgb = hexToRgbTuple(hex);
-      const numericHex = parseInt(hex.replace('#', ''), 16);
-
-      const root = document.documentElement;
-      root.style.setProperty('--bg-base', '#060608');
-      root.style.setProperty('--preview-bg', '#09090C');
-      root.style.setProperty('--preview-sidebar', '#0C0C10');
-      root.style.setProperty('--preview-accent', hex);
-      root.style.setProperty('--accent-color', hex);
-      root.style.setProperty('--accent-rgb', rgb);
-      window.mockAtomColor = rgb;
-
-      const swatch = document.getElementById('custom-color-swatch');
-      if (swatch) {
-        swatch.style.background = hex;
-      }
-
-      const jsonNameEl = document.getElementById('theme-json-name');
-      if (jsonNameEl) jsonNameEl.textContent = `custom-${hex.toLowerCase()}.azot-theme.json`;
-
-      updateThreeSceneColors(numericHex, numericHex, 0x111116);
-      setActivePresetButton('custom');
-    }
-
-    // =========================================================================
-    // 6. PALETTE DE COMMANDE (⌘L / Ctrl+L) & TÉLÉCHARGEMENT
-    // =========================================================================
-    function openCommandPalette() {
-      const overlay = document.getElementById('command-palette-overlay');
-      const input = document.getElementById('palette-input');
-      overlay.classList.remove('hidden');
-      overlay.classList.add('flex');
-      setTimeout(() => input.focus(), 30);
-    }
-
-    function closeCommandPalette() {
-      const overlay = document.getElementById('command-palette-overlay');
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
-    }
-
-    function handlePaletteKey(e) {
-      if (e.key === 'Escape') closeCommandPalette();
-      if (e.key === 'Enter' && e.target.value.trim()) {
-        executePaletteAction(`Ouverture de ${e.target.value.trim()}`);
-        e.target.value = '';
-      }
-    }
-
-    function executePaletteAction(msg) {
-      closeCommandPalette();
-      showGlobalToast(msg);
-      triggerProgressBar();
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'l') {
-        e.preventDefault();
-        openCommandPalette();
-      } else if (e.key === 'Escape') {
-        closeCommandPalette();
-      }
+    window.addEventListener('scroll', updateAnthropicFinale, { passive: true });
+    window.addEventListener('resize', () => {
+      initPreviewSpider();
+      updateAnthropicFinale();
     });
 
-    let globalToastTimeout;
-    function showGlobalToast(text) {
-      const toast = document.getElementById('global-toast');
-      document.getElementById('global-toast-text').textContent = text;
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      clearTimeout(globalToastTimeout);
-      globalToastTimeout = setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-      }, 3200);
-    }
-
-    function triggerInstallerDownload(filename) {
-      showGlobalToast(`Redirection vers ${filename}...`);
-    }
-
-    function copyCommand(elementId, btn) {
-      const text = document.getElementById(elementId).textContent;
-      const temp = document.createElement('textarea');
-      temp.value = text;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-
-      const originalText = btn.textContent;
-      btn.textContent = 'Copié !';
-      setTimeout(() => { btn.textContent = originalText; }, 2000);
-    }
+    document.addEventListener('DOMContentLoaded', () => {
+      initPreviewSpider();
+      loopPreviewSpider();
+      drawPreviewRam();
+      updateAnthropicFinale();
+    });
   </script>
 </body>
 </html>
