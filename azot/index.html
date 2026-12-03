@@ -120,6 +120,69 @@
     .font-display { font-family: 'Space Grotesk', sans-serif; }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
 
+    /* ==========================================================================
+       ANIMATION D'ENTRÉE STYLE ANTHROPIC (INTRO CHORÉGRAPHIÉE)
+       ========================================================================== */
+    @keyframes introRingDraw {
+      0% { stroke-dashoffset: 250; transform: rotate(-120deg); }
+      100% { stroke-dashoffset: 0; transform: rotate(0deg); }
+    }
+    @keyframes introAxisDraw {
+      0% { stroke-dashoffset: 60; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes introNodePop {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.22); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes introLetterIn {
+      0% { opacity: 0; transform: translateY(18px); letter-spacing: 0.75em; filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0); letter-spacing: 0.42em; filter: blur(0px); }
+    }
+    @keyframes introCurtainUp {
+      0% { transform: translateY(0%); opacity: 1; }
+      100% { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+    }
+
+    #anthropic-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--site-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      animation: introCurtainUp 0.95s cubic-bezier(0.76, 0, 0.24, 1) 1.55s forwards;
+    }
+    .intro-ring {
+      stroke-dasharray: 250;
+      stroke-dashoffset: 250;
+      transform-origin: 50px 50px;
+      animation: introRingDraw 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+    }
+    .intro-axis {
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: introAxisDraw 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+    }
+    .intro-n1 {
+      transform-origin: 32px 60px;
+      transform: scale(0);
+      animation: introNodePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.65s forwards;
+    }
+    .intro-n2 {
+      transform-origin: 68px 40px;
+      transform: scale(0);
+      animation: introNodePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.78s forwards;
+    }
+    .intro-wordmark {
+      opacity: 0;
+      animation: introLetterIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+    }
+
     /* Toile de constellation globale en arrière-plan */
     #global-constellation {
       position: fixed;
@@ -143,11 +206,15 @@
     }
 
     /* ==========================================================================
-       ANIMATIONS D'ENTRÉE HERO CINÉTIQUES
+       ANIMATIONS D'ENTRÉE HERO CINÉTIQUES (SYNCHRONISÉES APRÈS L'INTRO)
        ========================================================================== */
     @keyframes wordRise {
-      0% { opacity: 0; transform: translateY(110%) rotateX(-25deg); filter: blur(6px); }
+      0% { opacity: 0; transform: translateY(115%) rotateX(-25deg); filter: blur(6px); }
       100% { opacity: 1; transform: translateY(0%) rotateX(0deg); filter: blur(0px); }
+    }
+    @keyframes heroFadeLift {
+      0% { opacity: 0; transform: translateY(28px) scale(0.98); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
     .word-mask {
       display: inline-block;
@@ -159,6 +226,10 @@
       display: inline-block;
       opacity: 0;
       animation: wordRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .hero-stagger {
+      opacity: 0;
+      animation: heroFadeLift 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     /* ==========================================================================
@@ -266,6 +337,21 @@
       transform: translate(-50%, -50%);
       animation: packetFlow 1.4s linear infinite;
     }
+
+    /* Égaliseur audio miniature */
+    @keyframes eqPulse {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+    .eq-bar {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--badge-ok);
+    }
+    .audio-playing .eq-bar:nth-child(1) { animation: eqPulse 0.9s ease-in-out infinite; }
+    .audio-playing .eq-bar:nth-child(2) { animation: eqPulse 0.65s ease-in-out 0.2s infinite; }
+    .audio-playing .eq-bar:nth-child(3) { animation: eqPulse 0.8s ease-in-out 0.4s infinite; }
 
     /* ==========================================================================
        SCROLLYTELLING STICKY + CARTES MAGNÉTIQUES + REVEALS
@@ -391,6 +477,29 @@
 </head>
 <body>
 
+  <!-- ========================================================================
+       0. ANIMATION D'ENTRÉE STYLE ANTHROPIC
+       ======================================================================== -->
+  <div id="anthropic-intro" aria-hidden="true">
+    <svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+      <circle class="intro-ring" cx="50" cy="50" r="38" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      <line class="intro-axis" x1="32" y1="60" x2="68" y2="40" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      <circle class="intro-n1" cx="32" cy="60" r="8.5" fill="currentColor"/>
+      <circle class="intro-n2" cx="68" cy="40" r="8.5" fill="currentColor"/>
+    </svg>
+    <div class="intro-wordmark font-display text-sm font-bold pl-[0.42em]">AZOT</div>
+  </div>
+
+  <!-- Contrôleur flottant de musique de fond ambiante -->
+  <button id="ambient-audio-btn" onclick="toggleAmbientMusic()" title="Musique de fond Azot Ambient" class="fixed bottom-5 left-5 z-50 px-3.5 py-2 rounded-full bg-[var(--site-surface)]/90 backdrop-blur-md border border-[var(--site-border)] hover:border-[var(--site-border-strong)] flex items-center gap-2.5 text-xs font-mono-code shadow-xl transition hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+    <div id="eq-bars" class="flex items-end gap-[2px] h-3.5">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </div>
+    <span id="ambient-audio-label" class="text-[var(--site-muted)]">Ambiance : Off</span>
+  </button>
+
   <canvas id="global-constellation"></canvas>
   <div id="scroll-progress-bar"></div>
 
@@ -412,10 +521,18 @@
         <a href="#sticky-showcase" class="hover:text-[var(--site-ink)] transition">Modules</a>
         <a href="#benchmark" class="hover:text-[var(--site-ink)] transition">RAM</a>
         <a href="#features" class="hover:text-[var(--site-ink)] transition">Architecture</a>
+        <a href="https://cebonvieuxaxel.github.io/azot/changelogs/" class="hover:text-[var(--site-ink)] transition flex items-center gap-1.5">
+          <span>Changelogs</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--badge-ok)]"></span>
+        </a>
         <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--site-ink)] transition">Télécharger</a>
       </nav>
 
       <div class="flex items-center gap-2.5">
+        <a href="https://cebonvieuxaxel.github.io/azot/changelogs/" title="Voir les patch notes" class="px-3 py-2 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-mono-code text-xs font-bold flex items-center gap-1.5 transition hover:-translate-y-0.5 active:scale-95">
+          <i class="fa-solid fa-clock-rotate-left text-[var(--badge-ok)] text-[11px]"></i>
+          <span class="hidden sm:inline">Changelogs</span>
+        </a>
         <a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" aria-label="Dépôt GitHub Azot Browser" title="GitHub — Azot Browser" class="w-9 h-9 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-[var(--site-ink)] flex items-center justify-center text-base transition hover:border-[var(--site-border-strong)] hover:-translate-y-0.5 active:scale-95">
           <i class="fa-brands fa-github"></i>
         </a>
@@ -434,37 +551,41 @@
 
       <!-- Colonne Gauche : Pitch ultra-concis avec animation cinétique par mot -->
       <div id="hero-left-col" class="lg:col-span-5 flex flex-col items-start gap-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-xs">
+        <div class="hero-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-xs" style="animation-delay: 1.7s;">
           <span class="w-2 h-2 rounded-full bg-[var(--badge-ok)] animate-pulse"></span>
           <span>🇫🇷 0 Télémétrie · Azot Vault · 74,9 Mo</span>
         </div>
 
         <h1 class="font-display text-4xl sm:text-5xl xl:text-[54px] font-bold tracking-tight leading-[1.06]">
-          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.05s;">Moins</span></span>
-          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.13s;">de</span></span>
-          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.21s;">RAM.</span></span><br/>
-          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.30s;">Plus</span></span>
-          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.38s;">de</span></span>
-          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.46s;">contrôle.</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 1.75s;">Moins</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 1.83s;">de</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 1.91s;">RAM.</span></span><br/>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 2.00s;">Plus</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 2.08s;">de</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 2.16s;">contrôle.</span></span>
         </h1>
 
-        <p class="text-sm sm:text-base text-[var(--site-muted)] max-w-md leading-relaxed">
+        <p class="hero-stagger text-sm sm:text-base text-[var(--site-muted)] max-w-md leading-relaxed" style="animation-delay: 2.1s;">
           <strong class="text-[var(--site-ink)]">Hibernation extrême</strong>, coffre-fort chiffré <strong class="text-[var(--site-ink)]">Azot Vault</strong>, vue scindée et hébergement HTTPS intégré.
         </p>
 
-        <div class="flex flex-wrap items-center gap-3 pt-1">
+        <div class="hero-stagger flex flex-wrap items-center gap-3 pt-1" style="animation-delay: 2.22s;">
           <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-sm flex items-center gap-2.5 shadow-lg transition hover:-translate-y-0.5 active:scale-95">
             <i class="fa-brands fa-windows"></i>
             <span>Télécharger Azot 1.2</span>
           </a>
-          <button id="toggle-3d-btn" onclick="toggle3DFlat()" class="px-4 py-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-xs font-mono-code font-bold flex items-center gap-2 hover:border-[var(--site-border-strong)] transition cursor-pointer">
+          <a href="https://cebonvieuxaxel.github.io/azot/changelogs/" class="px-4 py-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-xs font-mono-code font-bold flex items-center gap-2 hover:border-[var(--site-border-strong)] transition hover:-translate-y-0.5 active:scale-95">
+            <i class="fa-solid fa-list-ul text-[var(--badge-ok)]"></i>
+            <span>Patch Notes</span>
+          </a>
+          <button id="toggle-3d-btn" onclick="toggle3DFlat()" class="px-3.5 py-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-xs font-mono-code font-bold flex items-center gap-2 hover:border-[var(--site-border-strong)] transition cursor-pointer" title="Basculer vue 3D / plate">
             <i class="fa-solid fa-cube text-[var(--badge-ok)]"></i>
-            <span id="toggle-3d-label">Vue 3D Active</span>
+            <span id="toggle-3d-label" class="hidden sm:inline">3D</span>
           </button>
         </div>
 
         <!-- Sélecteur rapide de thème synchronisé avec l'UI preview -->
-        <div class="pt-2 flex flex-col gap-2">
+        <div class="hero-stagger pt-2 flex flex-col gap-2" style="animation-delay: 2.34s;">
           <span class="font-mono-code text-[11px] uppercase tracking-wider text-[var(--site-muted)]">Thème de l'UI & du site</span>
           <div class="flex items-center gap-2">
             <button onclick="syncTheme('obsidian')" title="Obsidian" class="w-6 h-6 rounded-full bg-[#050507] border-2 border-zinc-500 hover:scale-110 transition cursor-pointer"></button>
@@ -478,7 +599,7 @@
       </div>
 
       <!-- Colonne Droite : RÉPLIQUE EXACTE AU PIXEL PRÈS DE LA VRAIE UI AZOT v1.2 -->
-      <div class="lg:col-span-7 stage-3d w-full" id="azot-3d-stage">
+      <div class="hero-stagger lg:col-span-7 stage-3d w-full" id="azot-3d-stage" style="animation-delay: 1.85s;">
         <div id="azot-3d-card" class="azot-3d-window relative w-full h-[545px] sm:h-[575px] rounded-[18px] bg-[var(--site-bg)] border border-[var(--site-border)] p-2.5 flex gap-2.5 overflow-hidden select-none">
           <div class="specular-sheen" id="specular-sheen"></div>
 
@@ -612,8 +733,9 @@
             <div id="preview-pane-home" class="relative w-full h-full flex flex-col items-center justify-center p-5">
               <canvas id="preview-spider-canvas" class="absolute inset-0 w-full h-full"></canvas>
 
-              <button onclick="notifyPreview('Audio ambiant')" class="azot-ui-btn absolute top-3.5 right-3.5 z-20 w-8 h-8 flex items-center justify-center text-[11px]">
-                <i class="fa-solid fa-music"></i>
+              <!-- Bouton Musique de fond connecté au synthétiseur ambiant -->
+              <button onclick="toggleAmbientMusic()" title="Musique de fond ambiante" class="azot-ui-btn absolute top-3.5 right-3.5 z-20 w-8 h-8 flex items-center justify-center text-[11px]">
+                <i id="preview-music-icon" class="fa-solid fa-music"></i>
               </button>
 
               <div class="relative z-10 w-full max-w-md flex flex-col items-center gap-5 pointer-events-none">
@@ -790,7 +912,6 @@
     <div class="sticky-viewport">
       <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
 
-        <!-- Liste d'étapes ultra-courtes activées par le scroll -->
         <div class="lg:col-span-5 flex flex-col gap-3">
           <span class="font-mono-code text-xs uppercase tracking-widest text-[var(--badge-ok)] mb-1">Azot v1.2 · En mouvement</span>
           <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-4">Tout intégré.</h2>
@@ -828,7 +949,6 @@
           </div>
         </div>
 
-        <!-- Carte de démonstration animée au défilement -->
         <div class="lg:col-span-7">
           <div id="sticky-visual-box" class="rounded-3xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] p-7 sm:p-9 min-h-[320px] flex flex-col justify-between shadow-2xl transition-transform duration-300">
             <div class="flex items-center justify-between border-b border-[var(--site-border)] pb-4">
@@ -1027,10 +1147,16 @@
         </div>
 
         <div id="finale-cta-box" class="flex flex-col items-center gap-3 pt-4 opacity-0 transition-opacity duration-300">
-          <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="px-7 py-4 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-base flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95">
-            <i class="fa-brands fa-windows text-lg"></i>
-            <span>Télécharger Azot v1.2</span>
-          </a>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="px-7 py-4 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-base flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95">
+              <i class="fa-brands fa-windows text-lg"></i>
+              <span>Télécharger Azot v1.2</span>
+            </a>
+            <a href="https://cebonvieuxaxel.github.io/azot/changelogs/" class="px-6 py-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-display font-bold text-sm flex items-center gap-2 transition hover:scale-105 active:scale-95">
+              <i class="fa-solid fa-clock-rotate-left text-[var(--badge-ok)]"></i>
+              <span>Voir les Changelogs</span>
+            </a>
+          </div>
           <span class="font-mono-code text-xs text-[var(--site-muted)]">Windows 10 / 11 · 64-bit · Gratuit & Sans télémétrie</span>
         </div>
       </div>
@@ -1038,6 +1164,123 @@
   </section>
 
   <script>
+    /* ==========================================================================
+       0. MOTEUR AUDIO AMBIANT GÉNÉRATIF (WEB AUDIO API — ZÉRO FICHIER EXTERNE)
+       ========================================================================== */
+    let audioCtx = null;
+    let masterGain = null;
+    let ambientTimer = null;
+    let isAmbientPlaying = false;
+
+    function startAmbientEngine() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(460, audioCtx.currentTime);
+
+        filter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        // Nappe harmonique douce (Do mineur 9ème éthéré)
+        const baseFreqs = [65.41, 130.81, 196.00, 233.08, 293.66];
+        baseFreqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+          osc.detune.setValueAtTime((idx - 2) * 4, audioCtx.currentTime);
+          oscGain.gain.setValueAtTime(0.055 / (idx + 1), audioCtx.currentTime);
+
+          osc.connect(oscGain);
+          oscGain.connect(filter);
+          osc.start();
+        });
+
+        // Notes cristallines espacées façon constellation
+        const notes = [392.00, 466.16, 523.25, 587.33, 698.46, 783.99];
+        ambientTimer = setInterval(() => {
+          if (!isAmbientPlaying || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          const bell = audioCtx.createOscillator();
+          const bellGain = audioCtx.createGain();
+          bell.type = 'sine';
+          bell.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], now);
+          bellGain.gain.setValueAtTime(0.0001, now);
+          bellGain.gain.exponentialRampToValueAtTime(0.022, now + 0.6);
+          bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+          bell.connect(bellGain);
+          bellGain.connect(masterGain);
+          bell.start(now);
+          bell.stop(now + 3.5);
+        }, 3200);
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      masterGain.gain.exponentialRampToValueAtTime(0.32, audioCtx.currentTime + 1.2);
+      isAmbientPlaying = true;
+      updateAmbientUI(true);
+    }
+
+    function stopAmbientEngine() {
+      if (audioCtx && masterGain) {
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+      }
+      isAmbientPlaying = false;
+      updateAmbientUI(false);
+    }
+
+    function toggleAmbientMusic() {
+      if (isAmbientPlaying) {
+        stopAmbientEngine();
+        notifyPreview('Ambiance coupée');
+      } else {
+        startAmbientEngine();
+        notifyPreview('Ambiance Azot active');
+      }
+    }
+
+    function updateAmbientUI(playing) {
+      const btn = document.getElementById('ambient-audio-btn');
+      const label = document.getElementById('ambient-audio-label');
+      const previewIcon = document.getElementById('preview-music-icon');
+      if (btn) btn.classList.toggle('audio-playing', playing);
+      if (label) {
+        label.textContent = playing ? 'Ambiance : On' : 'Ambiance : Off';
+        label.style.color = playing ? 'var(--badge-ok)' : 'var(--site-muted)';
+      }
+      if (previewIcon) {
+        previewIcon.style.color = playing ? 'var(--badge-ok)' : '';
+      }
+    }
+
+    // Démarre automatiquement l'ambiance au premier clic/touche si l'utilisateur interagit
+    let autoStartedAudio = false;
+    function unlockAudioOnFirstGesture() {
+      if (autoStartedAudio) return;
+      autoStartedAudio = true;
+      startAmbientEngine();
+      window.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
+      window.removeEventListener('keydown', unlockAudioOnFirstGesture);
+    }
+    window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true });
+    window.addEventListener('keydown', unlockAudioOnFirstGesture, { once: true });
+
+    // Nettoyage de l'overlay d'intro après la fin de l'animation
+    setTimeout(() => {
+      const intro = document.getElementById('anthropic-intro');
+      if (intro) intro.remove();
+    }, 2600);
+
     /* ==========================================================================
        1. CONSTELLATION GLOBALE RÉACTIVE AU CURSEUR ET AU SCROLL
        ========================================================================== */
@@ -1143,11 +1386,11 @@
       const label = document.getElementById('toggle-3d-label');
       if (isFlatMode) {
         card3D.classList.add('flat-mode');
-        label.textContent = 'Vue Plate';
+        if (label) label.textContent = 'Plat';
       } else {
         card3D.classList.remove('flat-mode');
         card3D.style.transform = 'rotateY(-8deg) rotateX(3.5deg)';
-        label.textContent = 'Vue 3D Active';
+        if (label) label.textContent = '3D';
       }
     }
 
