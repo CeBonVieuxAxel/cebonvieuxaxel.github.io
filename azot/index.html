@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Azot Browser v1.1 — Moins de RAM. Plus de contrôle.</title>
+  <title>Azot Browser v1.2 — Moins de RAM. Plus de contrôle.</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="icon" type="image/png" href="./azot-logo.png" />
-  <img src="./azot-logo.png" alt="Logo Azot" class="w-6 h-6 object-contain rounded-md" />
   <style>
     /* ==========================================================================
        DESIGN TOKENS & THÈMES SYNCHRONISÉS (SITE + PREVIEW 3D AZOT)
@@ -27,7 +26,7 @@
       --site-accent-ink: #050507;
       --badge-ok: #10b981;
       --mesh-rgb: 255, 255, 255;
-      --glow-color: rgba(255, 255, 255, 0.12);
+      --glow-color: rgba(255, 255, 255, 0.14);
     }
 
     [data-theme="paper"] {
@@ -57,7 +56,7 @@
       --site-accent-ink: #050a17;
       --badge-ok: #34d399;
       --mesh-rgb: 56, 189, 248;
-      --glow-color: rgba(56, 189, 248, 0.16);
+      --glow-color: rgba(56, 189, 248, 0.18);
     }
 
     [data-theme="rose"] {
@@ -87,7 +86,7 @@
       --site-accent-ink: #040d09;
       --badge-ok: #34d399;
       --mesh-rgb: 16, 185, 129;
-      --glow-color: rgba(16, 185, 129, 0.16);
+      --glow-color: rgba(16, 185, 129, 0.18);
     }
 
     [data-theme="amber"] {
@@ -102,7 +101,7 @@
       --site-accent-ink: #0c0905;
       --badge-ok: #10b981;
       --mesh-rgb: 245, 158, 11;
-      --glow-color: rgba(245, 158, 11, 0.16);
+      --glow-color: rgba(245, 158, 11, 0.18);
     }
 
     * { box-sizing: border-box; }
@@ -121,19 +120,60 @@
     .font-display { font-family: 'Space Grotesk', sans-serif; }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
 
+    /* Toile de constellation globale en arrière-plan */
+    #global-constellation {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--badge-ok), var(--site-accent));
+      box-shadow: 0 0 12px var(--badge-ok);
+      z-index: 60;
+    }
+
+    /* ==========================================================================
+       ANIMATIONS D'ENTRÉE HERO CINÉTIQUES
+       ========================================================================== */
+    @keyframes wordRise {
+      0% { opacity: 0; transform: translateY(110%) rotateX(-25deg); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0%) rotateX(0deg); filter: blur(0px); }
+    }
+    .word-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 0.08em;
+    }
+    .word-rise {
+      display: inline-block;
+      opacity: 0;
+      animation: wordRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     /* ==========================================================================
        CONTENEUR 3D INTERACTIF DE LA PREVIEW AZOT
        ========================================================================== */
     .stage-3d {
-      perspective: 1500px;
+      perspective: 1650px;
       transform-style: preserve-3d;
     }
     .azot-3d-window {
       transform-style: preserve-3d;
-      transform: rotateY(-9deg) rotateX(4deg);
+      transform: rotateY(-8deg) rotateX(3.5deg);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.35s ease;
       box-shadow:
-        -24px 32px 70px rgba(0, 0, 0, 0.55),
+        -24px 32px 70px rgba(0, 0, 0, 0.65),
         0 0 0 1px var(--site-border-strong),
         0 0 60px var(--glow-color);
     }
@@ -145,20 +185,19 @@
       inset: 0;
       pointer-events: none;
       border-radius: 18px;
-      background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255,255,255,0.11), transparent 58%);
+      background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255,255,255,0.13), transparent 58%);
       z-index: 30;
-      transition: opacity 0.3s ease;
     }
 
     /* ==========================================================================
-       RÉPLIQUE FIDÈLE DE L'UI AZOT BROWSER (SANS ALTÉRATION)
+       RÉPLIQUE EXACTE DE L'UI AZOT BROWSER v1.2 (PIXEL-PERFECT)
        ========================================================================== */
     .azot-ui-btn {
       background: var(--site-card);
       border: 1px solid var(--site-border);
       color: var(--site-ink);
       border-radius: 9px;
-      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
       cursor: pointer;
     }
     .azot-ui-btn:hover {
@@ -167,20 +206,36 @@
     }
     .azot-ui-btn:active { transform: scale(0.95); }
 
+    .azot-win-ctrl {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--site-card);
+      border: 1px solid var(--site-border);
+      color: var(--site-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .azot-win-ctrl:hover { border-color: var(--site-border-strong); }
+
     .azot-tab-pill {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 6px 9px;
+      padding: 6px 10px;
       border-radius: 9px;
-      font-size: 11.5px;
+      font-size: 11px;
       border: 1px solid var(--site-border-strong);
       background: var(--site-card);
       color: var(--site-ink);
       font-weight: 600;
-      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       cursor: pointer;
     }
     .azot-tab-inactive {
@@ -213,27 +268,71 @@
     }
 
     /* ==========================================================================
-       ANIMATIONS AU SCROLL (CHORÉGRAPHIE ANTHROPIC-STYLE)
+       SCROLLYTELLING STICKY + CARTES MAGNÉTIQUES + REVEALS
        ========================================================================== */
     .reveal-up {
       opacity: 0;
-      transform: translateY(34px) scale(0.985);
-      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(48px) scale(0.97);
+      filter: blur(6px);
+      transition:
+        opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .reveal-up.is-visible {
       opacity: 1;
       transform: translateY(0) scale(1);
+      filter: blur(0px);
     }
+
+    .magnetic-card {
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+    .magnetic-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(320px circle at var(--cx, 50%) var(--cy, 50%), var(--glow-color), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .magnetic-card:hover::before { opacity: 1; }
 
     .ram-bar-fill {
       width: 0%;
-      transition: width 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: width 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Scène Sticky Scrollytelling */
+    #sticky-showcase {
+      position: relative;
+      min-height: 260vh;
+    }
+    .sticky-viewport {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .stage-pill {
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .stage-pill.active {
+      border-color: var(--badge-ok);
+      background: var(--site-card);
+      transform: translateX(8px);
     }
 
     /* Section finale monumentale pilotée par le scroll */
     #anthropic-finale {
       position: relative;
-      min-height: 155vh;
+      min-height: 185vh;
     }
     .finale-sticky {
       position: sticky;
@@ -248,14 +347,23 @@
     }
     .finale-halo {
       position: absolute;
-      width: 620px;
-      height: 620px;
+      width: 720px;
+      height: 720px;
       border-radius: 50%;
       background: radial-gradient(circle, var(--glow-color) 0%, transparent 68%);
       pointer-events: none;
       transform: scale(var(--halo-scale, 0.6));
       opacity: var(--halo-opacity, 0.2);
       transition: background 0.4s ease;
+    }
+    .finale-pulse-ring {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 1px solid var(--badge-ok);
+      pointer-events: none;
+      opacity: 0;
     }
     .finale-ring-path {
       stroke-dasharray: 290;
@@ -283,6 +391,9 @@
 </head>
 <body>
 
+  <canvas id="global-constellation"></canvas>
+  <div id="scroll-progress-bar"></div>
+
   <!-- Barre de navigation minimale fixe -->
   <header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md border-b border-[var(--site-border)] bg-[var(--site-bg)]/80 transition-colors duration-300">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
@@ -294,51 +405,57 @@
           <circle cx="24.5" cy="14.5" r="3.4" fill="currentColor"/>
         </svg>
         <span class="font-display font-bold text-base tracking-wider">AZOT</span>
-        <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-full border border-[var(--site-border)] text-[var(--site-muted)]">v1.1</span>
+        <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-full border border-[var(--badge-ok)]/50 text-[var(--badge-ok)] bg-[var(--badge-ok)]/10">v1.2</span>
       </a>
 
       <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-[var(--site-muted)]">
-        <a href="#benchmark" class="hover:text-[var(--site-ink)] transition">RAM 74,9 Mo</a>
+        <a href="#sticky-showcase" class="hover:text-[var(--site-ink)] transition">Modules</a>
+        <a href="#benchmark" class="hover:text-[var(--site-ink)] transition">RAM</a>
         <a href="#features" class="hover:text-[var(--site-ink)] transition">Architecture</a>
-        <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/Release-1.1" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--site-ink)] transition">Télécharger</a>
+        <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--site-ink)] transition">Télécharger</a>
       </nav>
 
       <div class="flex items-center gap-2.5">
         <a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" aria-label="Dépôt GitHub Azot Browser" title="GitHub — Azot Browser" class="w-9 h-9 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-[var(--site-ink)] flex items-center justify-center text-base transition hover:border-[var(--site-border-strong)] hover:-translate-y-0.5 active:scale-95">
           <i class="fa-brands fa-github"></i>
         </a>
-        <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/Release-1.1" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-xs tracking-wide transition hover:opacity-90 active:scale-95">
-          Télécharger v1.1
+        <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-xs tracking-wide transition hover:opacity-90 active:scale-95">
+          Télécharger v1.2
         </a>
       </div>
     </div>
   </header>
 
   <!-- ========================================================================
-       1. HERO SPLIT-SCREEN : ARGUMENTS À GAUCHE + UI AZOT 3D INTERACTIVE À DROITE
+       1. HERO SPLIT-SCREEN : ARGUMENTS À GAUCHE + VRAIE UI AZOT v1.2 EN 3D
        ======================================================================== -->
-  <section id="top" class="pt-28 pb-20 lg:pt-32 lg:pb-28 px-5 sm:px-8 max-w-7xl mx-auto">
+  <section id="top" class="relative z-10 pt-28 pb-20 lg:pt-32 lg:pb-28 px-5 sm:px-8 max-w-7xl mx-auto">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
 
-      <!-- Colonne Gauche : Pitch ultra-concis -->
-      <div class="lg:col-span-5 flex flex-col items-start gap-6">
+      <!-- Colonne Gauche : Pitch ultra-concis avec animation cinétique par mot -->
+      <div id="hero-left-col" class="lg:col-span-5 flex flex-col items-start gap-6">
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-xs">
           <span class="w-2 h-2 rounded-full bg-[var(--badge-ok)] animate-pulse"></span>
-          <span>🇫🇷 Français · 0 Télémétrie · 74,9 Mo</span>
+          <span>🇫🇷 0 Télémétrie · Azot Vault · 74,9 Mo</span>
         </div>
 
         <h1 class="font-display text-4xl sm:text-5xl xl:text-[54px] font-bold tracking-tight leading-[1.06]">
-          Moins de RAM.<br/>Plus de contrôle.
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.05s;">Moins</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.13s;">de</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.21s;">RAM.</span></span><br/>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.30s;">Plus</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.38s;">de</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 0.46s;">contrôle.</span></span>
         </h1>
 
         <p class="text-sm sm:text-base text-[var(--site-muted)] max-w-md leading-relaxed">
-          Le navigateur minimaliste complet avec <strong class="text-[var(--site-ink)]">Hibernation extrême</strong> et hébergement de site HTTPS intégré.
+          <strong class="text-[var(--site-ink)]">Hibernation extrême</strong>, coffre-fort chiffré <strong class="text-[var(--site-ink)]">Azot Vault</strong>, vue scindée et hébergement HTTPS intégré.
         </p>
 
         <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/Release-1.1" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-sm flex items-center gap-2.5 shadow-lg transition hover:-translate-y-0.5 active:scale-95">
+          <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-sm flex items-center gap-2.5 shadow-lg transition hover:-translate-y-0.5 active:scale-95">
             <i class="fa-brands fa-windows"></i>
-            <span>Télécharger Azot 1.1</span>
+            <span>Télécharger Azot 1.2</span>
           </a>
           <button id="toggle-3d-btn" onclick="toggle3DFlat()" class="px-4 py-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-xs font-mono-code font-bold flex items-center gap-2 hover:border-[var(--site-border-strong)] transition cursor-pointer">
             <i class="fa-solid fa-cube text-[var(--badge-ok)]"></i>
@@ -360,18 +477,29 @@
         </div>
       </div>
 
-      <!-- Colonne Droite : RÉPLIQUE EXACTE ET INTERACTIVE DE L'UI AZOT EN 3D -->
+      <!-- Colonne Droite : RÉPLIQUE EXACTE AU PIXEL PRÈS DE LA VRAIE UI AZOT v1.2 -->
       <div class="lg:col-span-7 stage-3d w-full" id="azot-3d-stage">
-        <div id="azot-3d-card" class="azot-3d-window relative w-full h-[500px] sm:h-[540px] rounded-[18px] bg-[var(--site-bg)] border border-[var(--site-border)] p-2 flex gap-2 overflow-hidden select-none">
+        <div id="azot-3d-card" class="azot-3d-window relative w-full h-[545px] sm:h-[575px] rounded-[18px] bg-[var(--site-bg)] border border-[var(--site-border)] p-2.5 flex gap-2.5 overflow-hidden select-none">
           <div class="specular-sheen" id="specular-sheen"></div>
 
-          <!-- BARRE LATÉRALE FIDÈLE À LA CAPTURE AZOT -->
-          <aside class="w-[185px] sm:w-[205px] h-full rounded-[14px] bg-[var(--site-surface)] border border-[var(--site-border)] p-2.5 flex flex-col justify-between shrink-0 z-10">
+          <!-- PANNEAU LATÉRAL EXACT COMME LA CAPTURE -->
+          <aside class="w-[196px] sm:w-[216px] h-full rounded-[14px] bg-[var(--site-surface)] border border-[var(--site-border)] p-2.5 flex flex-col justify-between shrink-0 z-10">
             <div class="flex flex-col gap-2">
-              <!-- Ligne 1 : Contrôles fenêtre + Logo Azot + Épingle / Play / Disposition -->
+              <div class="flex items-center justify-end gap-1">
+                <button onclick="notifyPreview('Réduire')" class="azot-win-ctrl" title="Réduire">
+                  <i class="fa-solid fa-minus text-[8px]"></i>
+                </button>
+                <button onclick="toggle3DFlat()" class="azot-win-ctrl" title="Agrandir">
+                  <span class="w-2.5 h-2.5 rounded-[2px] bg-[var(--site-ink)] block"></span>
+                </button>
+                <button onclick="openPreviewPanel('home')" class="azot-win-ctrl" title="Fermer">
+                  <i class="fa-solid fa-xmark text-[9px]"></i>
+                </button>
+              </div>
+
               <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5">
-                  <svg width="18" height="18" viewBox="0 0 36 36" fill="none">
+                <div class="flex items-center gap-2">
+                  <svg width="20" height="20" viewBox="0 0 36 36" fill="none">
                     <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.5"/>
                     <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
                     <circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>
@@ -380,136 +508,208 @@
                   <span class="font-display font-bold text-xs">Azot</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <button onclick="notifyPreview('Barre épinglée')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]" title="Masquage auto">
+                  <button onclick="notifyPreview('Barre épinglée')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]" title="Épingler">
                     <i class="fa-solid fa-thumbtack"></i>
                   </button>
-                  <button onclick="pulsePreviewSpider()" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]" title="Animation">
+                  <button onclick="pulsePreviewSpider()" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px]" title="Animation">
                     <i class="fa-solid fa-play"></i>
                   </button>
-                  <button onclick="openPreviewPanel('settings')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]" title="Thèmes">
-                    <i class="fa-solid fa-palette"></i>
+                  <button onclick="openPreviewPanel('palette')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]" title="Ctrl+K">
+                    <i class="fa-solid fa-table-columns"></i>
                   </button>
                 </div>
               </div>
 
-              <!-- Omnibox fidèle -->
-              <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--site-card)] border border-[var(--site-border)] text-[11px] text-[var(--site-muted)]">
+              <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-[10px] bg-[var(--site-card)] border border-[var(--site-border)] text-[11px] text-[var(--site-muted)]">
                 <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
                 <input id="preview-omnibox" type="text" placeholder="URL / Recherche" onkeydown="if(event.key==='Enter'){syncSearch(this.value);}" class="bg-transparent border-none outline-none w-full text-[var(--site-ink)] placeholder-[var(--site-muted)] text-[11px]" />
               </div>
 
-              <!-- Navigation + Shield 263 + Wi-Fi -->
-              <div class="flex items-center justify-between gap-1">
-                <div class="flex items-center gap-1">
-                  <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]"><i class="fa-solid fa-chevron-left"></i></button>
-                  <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]"><i class="fa-solid fa-rotate-right"></i></button>
-                  <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]"><i class="fa-solid fa-house"></i></button>
-                </div>
-                <div class="flex items-center gap-1">
-                  <button onclick="incrementShield()" class="azot-ui-btn px-1.5 h-6 flex items-center gap-1 font-mono-code text-[10px]">
-                    <i class="fa-solid fa-shield-halved text-[var(--badge-ok)]"></i>
-                    <span id="preview-shield-count">263</span>
-                  </button>
-                  <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]">
-                    <i class="fa-solid fa-wifi text-[var(--badge-ok)]"></i>
-                  </button>
-                </div>
+              <button onclick="cycleWorkspace()" class="azot-ui-btn px-2.5 py-1.5 flex items-center justify-between text-[11px] font-semibold">
+                <span id="preview-workspace-label">Perso</span>
+                <i class="fa-solid fa-chevron-down text-[9px] text-[var(--site-muted)]"></i>
+              </button>
+
+              <div class="flex items-center gap-1">
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px] text-[var(--site-muted)]"><i class="fa-solid fa-chevron-left"></i></button>
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px] text-[var(--site-muted)]"><i class="fa-solid fa-chevron-right"></i></button>
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px]"><i class="fa-solid fa-rotate-right"></i></button>
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px]"><i class="fa-solid fa-house"></i></button>
+                <button onclick="openPreviewPanel('split')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px]" title="Vue scindée"><i class="fa-solid fa-table-columns"></i></button>
               </div>
 
-              <!-- Liste d'onglets (fidèle à la capture : onglet YouTube Accueil) -->
-              <div id="preview-tabs-list" class="flex flex-col gap-1 max-h-[145px] overflow-y-auto">
+              <div class="flex items-center gap-1.5">
+                <button onclick="incrementShield()" class="azot-ui-btn px-2.5 h-6 flex items-center gap-1.5 font-mono-code text-[10px]">
+                  <i class="fa-solid fa-shield-halved text-[var(--badge-ok)]"></i>
+                  <span id="preview-shield-count">279</span>
+                </button>
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]">
+                  <i class="fa-solid fa-wifi text-[var(--badge-ok)]"></i>
+                </button>
+              </div>
+
+              <div id="preview-tabs-list" class="flex flex-col gap-1 max-h-[100px] overflow-y-auto pt-0.5">
                 <div onclick="openPreviewPanel('home')" class="azot-tab-pill">
-                  <div class="flex items-center gap-1.5 truncate">
-                    <i class="fa-brands fa-youtube text-red-500 text-[11px]"></i>
+                  <div class="flex items-center gap-2 truncate">
+                    <i class="fa-solid fa-magnifying-glass text-[10px] text-[var(--site-muted)]"></i>
                     <span class="truncate">Accueil</span>
                   </div>
-                  <span class="text-[var(--site-muted)] text-xs">×</span>
                 </div>
               </div>
 
-              <!-- Boutons symétriques + Onglet & Privé (exactement comme la capture) -->
               <div class="grid grid-cols-2 gap-1.5">
-                <button onclick="addPreviewTab(false)" class="azot-ui-btn h-7 flex items-center justify-center gap-1 text-[11px] font-semibold">
-                  <i class="fa-solid fa-plus text-[10px]"></i>
+                <button onclick="addPreviewTab(false)" class="azot-ui-btn h-7 flex items-center justify-center gap-1.5 text-[11px] font-semibold">
+                  <i class="fa-solid fa-plus text-[9px]"></i>
                   <span>Onglet</span>
                 </button>
-                <button onclick="addPreviewTab(true)" class="azot-ui-btn h-7 flex items-center justify-center gap-1 text-[11px] font-semibold">
+                <button onclick="addPreviewTab(true)" class="azot-ui-btn h-7 flex items-center justify-center gap-1.5 text-[11px] font-semibold">
                   <i class="fa-solid fa-glasses text-[10px]"></i>
                   <span>Privé</span>
                 </button>
               </div>
             </div>
 
-            <!-- Pied de barre : Graphe RAM temps réel + Bouton Hibernation extrême + Dock 5 icônes -->
             <div class="flex flex-col gap-1.5 pt-2 border-t border-[var(--site-border)]">
-              <div onclick="togglePreviewHibernation()" class="azot-ui-btn p-2 flex flex-col gap-1 font-mono-code text-[10px]">
-                <div class="flex items-center justify-between">
-                  <span class="flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--badge-ok)] animate-pulse"></span>
-                    <span><strong id="preview-ram-val">74,9</strong> Mo</span>
-                  </span>
-                  <span class="text-[9px] text-[var(--badge-ok)] font-bold">LIVE</span>
+              <div onclick="togglePreviewHibernation()" class="azot-ui-btn p-2 flex flex-col gap-1.5 font-mono-code text-[10px]">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[var(--badge-ok)] animate-pulse"></span>
+                  <span><strong id="preview-ram-val">74,9</strong> Mo</span>
                 </div>
-                <canvas id="preview-ram-canvas" width="170" height="24" class="w-full h-6 block"></canvas>
+                <canvas id="preview-ram-canvas" width="175" height="26" class="w-full h-6 block"></canvas>
               </div>
 
               <button id="preview-hibernation-btn" onclick="togglePreviewHibernation()" class="azot-ui-btn h-7 px-2 flex items-center justify-center gap-1.5 text-[10.5px] font-semibold border-[var(--site-border-strong)]">
                 <i class="fa-regular fa-snowflake text-[11px]"></i>
                 <span>Hibernation extrême</span>
-                <span id="preview-hib-status" class="text-[var(--badge-ok)] font-mono-code text-[9.5px] font-bold">Actif</span>
               </button>
 
-              <div class="grid grid-cols-5 gap-1">
-                <button onclick="openPreviewPanel('host')" class="azot-ui-btn col-span-2 h-7 flex items-center justify-center gap-1 font-mono-code text-[10px] font-bold">
-                  <i class="fa-solid fa-tower-broadcast text-[10px]"></i>
+              <div class="flex items-center justify-between gap-1">
+                <button onclick="openPreviewPanel('host')" class="azot-ui-btn px-2 h-7 flex items-center justify-center gap-1 font-mono-code text-[9.5px] font-bold shrink-0" title="Azot Host">
+                  <i class="fa-solid fa-tower-broadcast text-[9px]"></i>
                   <span>Host</span>
                 </button>
-                <button onclick="openPreviewPanel('history')" class="azot-ui-btn h-7 flex items-center justify-center text-[10px]"><i class="fa-solid fa-clock-rotate-left"></i></button>
-                <button onclick="openPreviewPanel('extensions')" class="azot-ui-btn h-7 flex items-center justify-center text-[10px]"><i class="fa-solid fa-puzzle-piece"></i></button>
-                <button onclick="openPreviewPanel('settings')" class="azot-ui-btn h-7 flex items-center justify-center text-[10px]"><i class="fa-solid fa-gear"></i></button>
+                <button onclick="openPreviewPanel('history')" class="azot-ui-btn w-7 h-7 flex items-center justify-center text-[10px]" title="Historique">
+                  <i class="fa-solid fa-clock-rotate-left"></i>
+                </button>
+                <button onclick="notifyPreview('Téléchargements')" class="azot-ui-btn w-7 h-7 flex items-center justify-center text-[10px]" title="Téléchargements">
+                  <i class="fa-solid fa-download"></i>
+                </button>
+                <button onclick="openPreviewPanel('extensions')" class="azot-ui-btn w-7 h-7 flex items-center justify-center text-[10px]" title="Extensions">
+                  <i class="fa-solid fa-puzzle-piece"></i>
+                </button>
+                <button onclick="openPreviewPanel('settings')" class="azot-ui-btn w-7 h-7 flex items-center justify-center text-[10px]" title="Paramètres">
+                  <i class="fa-solid fa-gear"></i>
+                </button>
+                <button onclick="openPreviewPanel('vault')" class="w-5 h-7 flex items-center justify-center text-[11px] text-[var(--site-ink)] hover:text-[var(--badge-ok)] transition cursor-pointer" title="Azot Vault">
+                  <i class="fa-solid fa-shield"></i>
+                </button>
               </div>
             </div>
           </aside>
 
-          <!-- VIEWPORT PRINCIPAL FIDÈLE À L'ACCUEIL AZOT -->
+          <!-- VIEWPORT PRINCIPAL EXACT COMME LA CAPTURE -->
           <div class="flex-1 h-full rounded-[14px] bg-[var(--site-bg)] border border-[var(--site-border)] relative overflow-hidden flex flex-col">
-            <!-- Vue Accueil (Toile d'araignée + Logo AZOT + Barre youtube | Google) -->
-            <div id="preview-pane-home" class="relative w-full h-full flex flex-col items-center justify-center p-4">
+            <div id="preview-pane-home" class="relative w-full h-full flex flex-col items-center justify-center p-5">
               <canvas id="preview-spider-canvas" class="absolute inset-0 w-full h-full"></canvas>
 
-              <button onclick="notifyPreview('Audio 3DS isolé')" class="azot-ui-btn absolute top-3 right-3 z-20 w-7 h-7 flex items-center justify-center text-[11px]">
-                <i class="fa-solid fa-volume-xmark"></i>
+              <button onclick="notifyPreview('Audio ambiant')" class="azot-ui-btn absolute top-3.5 right-3.5 z-20 w-8 h-8 flex items-center justify-center text-[11px]">
+                <i class="fa-solid fa-music"></i>
               </button>
 
-              <div class="relative z-10 w-full max-w-xs flex flex-col items-center gap-4 pointer-events-none">
-                <div class="flex flex-col items-center gap-1.5">
-                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                    <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.2"/>
-                    <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <div class="relative z-10 w-full max-w-md flex flex-col items-center gap-5 pointer-events-none">
+                <div class="flex flex-col items-center gap-2.5">
+                  <svg width="42" height="42" viewBox="0 0 36 36" fill="none">
+                    <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.4"/>
+                    <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
                     <circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>
                     <circle cx="24.5" cy="14.5" r="3.4" fill="currentColor"/>
                   </svg>
-                  <span class="font-display text-lg font-bold tracking-[0.28em]">AZOT</span>
+                  <span class="font-display text-lg font-bold tracking-[0.38em] pl-[0.38em]">AZOT</span>
                 </div>
 
-                <div class="w-full pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] shadow-lg">
-                  <div class="flex items-center gap-2 flex-1">
-                    <i class="fa-solid fa-magnifying-glass text-[11px] text-[var(--site-muted)]"></i>
-                    <input id="preview-center-search" type="text" value="youtube" onkeydown="if(event.key==='Enter'){syncSearch(this.value);}" class="bg-transparent border-none outline-none text-xs text-[var(--site-ink)] w-full" />
+                <div class="w-full pointer-events-auto flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] shadow-xl">
+                  <div class="flex items-center gap-2.5 flex-1">
+                    <i class="fa-solid fa-magnifying-glass text-xs text-[var(--site-muted)]"></i>
+                    <input id="preview-center-search" type="text" placeholder="Rechercher..." onkeydown="if(event.key==='Enter'){syncSearch(this.value);}" class="bg-transparent border-none outline-none text-xs text-[var(--site-ink)] placeholder-[var(--site-muted)] w-full" />
                   </div>
                   <span class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[var(--site-bg)] border border-[var(--site-border)] text-[var(--site-muted)]">Google</span>
                 </div>
               </div>
             </div>
 
-            <!-- Panneau Host intégré dans la preview -->
+            <!-- Panneau Azot Vault -->
+            <div id="preview-pane-vault" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-3.5 z-20">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-sm flex items-center gap-2">
+                  <i class="fa-solid fa-shield text-[var(--badge-ok)]"></i> Azot Vault · AES-256-GCM
+                </span>
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold">github.com</span>
+                  <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">Windows Hello</span>
+                </div>
+                <div class="font-mono-code text-[11px] text-[var(--site-muted)]">axel@azot.dev · ••••••••••••••••</div>
+                <div class="flex items-center gap-2 pt-1">
+                  <button onclick="notifyPreview('Copié & effacé dans 20s')" class="px-2.5 py-1 rounded-lg bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-[10px] cursor-pointer">
+                    Copier
+                  </button>
+                  <button onclick="notifyPreview('Import CSV Chrome prêt')" class="azot-ui-btn px-2.5 py-1 text-[10px]">
+                    Importer CSV
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panneau Vue Scindée -->
+            <div id="preview-pane-split" class="hidden w-full h-full bg-[var(--site-bg)] p-4 flex-col gap-2.5 z-20">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-xs">Vue scindée</span>
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 flex-1">
+                <div class="rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] p-3 flex flex-col justify-between">
+                  <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">gemini.google.com</span>
+                  <p class="text-[11px] text-[var(--site-muted)]">Gauche</p>
+                </div>
+                <div class="rounded-xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] p-3 flex flex-col justify-between">
+                  <span class="font-mono-code text-[10px]">x.com</span>
+                  <p class="text-[11px] text-[var(--site-muted)]">Droite</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panneau Palette Ctrl+K -->
+            <div id="preview-pane-palette" class="hidden w-full h-full bg-[var(--site-bg)]/95 p-5 flex-col justify-center gap-3 z-20">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-code text-xs text-[var(--badge-ok)]">Ctrl+K</span>
+                <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2 py-0.5 text-[10px]">Échap</button>
+              </div>
+              <div class="rounded-xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] p-2.5 space-y-1.5 text-xs">
+                <div onclick="openPreviewPanel('vault')" class="p-2 rounded-lg hover:bg-[var(--site-card)] flex justify-between cursor-pointer">
+                  <span>Azot Vault</span>
+                  <span class="font-mono-code text-[10px] text-[var(--site-muted)]">AES-256</span>
+                </div>
+                <div onclick="openPreviewPanel('split')" class="p-2 rounded-lg hover:bg-[var(--site-card)] flex justify-between cursor-pointer">
+                  <span>Vue scindée</span>
+                  <span class="font-mono-code text-[10px] text-[var(--site-muted)]">Split</span>
+                </div>
+                <div onclick="togglePreviewHibernation()" class="p-2 rounded-lg hover:bg-[var(--site-card)] flex justify-between cursor-pointer">
+                  <span>Hibernation extrême</span>
+                  <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">RAM</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panneau Host intégré -->
             <div id="preview-pane-host" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-4 z-20">
               <div class="flex items-center justify-between">
-                <span class="font-display font-bold text-sm">Azot Host · Tunnel HTTPS</span>
+                <span class="font-display font-bold text-sm">Azot Host · HTTPS</span>
                 <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
               </div>
               <div class="p-3.5 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] space-y-3">
-                <div class="font-mono-code text-[11px] text-[var(--site-muted)]">Dossier : C:\Sites\mon-projet · Port 8080</div>
+                <div class="font-mono-code text-[11px] text-[var(--site-muted)]">C:\Sites\mon-projet · Port 8080</div>
                 <div class="relative h-1.5 rounded-full bg-[var(--site-bg)] overflow-hidden">
                   <div id="preview-host-flow" class="hidden">
                     <span class="tunnel-dot" style="animation-delay: 0s;"></span>
@@ -526,10 +726,10 @@
               </div>
             </div>
 
-            <!-- Panneau Thèmes / Réglages dans la preview (synchronise tout le site !) -->
+            <!-- Panneau Thèmes / Réglages -->
             <div id="preview-pane-settings" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-4 z-20">
               <div class="flex items-center justify-between">
-                <span class="font-display font-bold text-sm">Thèmes Azot (Synchronise le site)</span>
+                <span class="font-display font-bold text-sm">Thèmes Azot</span>
                 <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -557,30 +757,25 @@
             <!-- Panneau Extensions / Historique -->
             <div id="preview-pane-extensions" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-3 z-20">
               <div class="flex items-center justify-between">
-                <span class="font-display font-bold text-sm">Extensions Chrome (.CRX)</span>
+                <span class="font-display font-bold text-sm">Extensions .CRX</span>
                 <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
               </div>
               <div class="p-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between text-xs">
                 <span>Azot Shield Native</span>
                 <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">Actif</span>
               </div>
-              <div class="p-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between text-xs">
-                <span>uBlock Origin Lite</span>
-                <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">Compatible</span>
-              </div>
             </div>
 
             <div id="preview-pane-history" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-3 z-20">
               <div class="flex items-center justify-between">
-                <span class="font-display font-bold text-sm">Historique local (0 cloud)</span>
+                <span class="font-display font-bold text-sm">Historique local</span>
                 <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
               </div>
               <div class="p-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-[11px] text-[var(--site-muted)]">
-                Aucune donnée envoyée à un serveur tiers.
+                0 donnée envoyée au cloud.
               </div>
             </div>
 
-            <!-- Toast interne à la preview -->
             <div id="preview-toast" class="absolute bottom-3 right-3 z-30 px-2.5 py-1 rounded-lg bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-mono-code text-[10px] font-bold opacity-0 transition-opacity duration-200 pointer-events-none"></div>
           </div>
         </div>
@@ -589,9 +784,85 @@
   </section>
 
   <!-- ========================================================================
-       2. BENCHMARK RAM RÉEL : COMET VS FIREFOX VS AZOT
+       2. SCÈNE STICKY SCROLLYTELLING (STYLE ANTHROPIC, ZÉRO BLOAT)
        ======================================================================== -->
-  <section id="benchmark" class="py-20 px-5 sm:px-8 max-w-5xl mx-auto">
+  <section id="sticky-showcase" class="relative z-10 px-5 sm:px-8 max-w-6xl mx-auto">
+    <div class="sticky-viewport">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+        <!-- Liste d'étapes ultra-courtes activées par le scroll -->
+        <div class="lg:col-span-5 flex flex-col gap-3">
+          <span class="font-mono-code text-xs uppercase tracking-widest text-[var(--badge-ok)] mb-1">Azot v1.2 · En mouvement</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-4">Tout intégré.</h2>
+
+          <div id="stage-pill-0" class="stage-pill active p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-shield text-[var(--badge-ok)]"></i>
+              <span class="font-display font-bold text-sm">Azot Vault AES-256</span>
+            </div>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">Windows Hello</span>
+          </div>
+
+          <div id="stage-pill-1" class="stage-pill p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa-regular fa-snowflake text-[var(--badge-ok)]"></i>
+              <span class="font-display font-bold text-sm">Hibernation extrême</span>
+            </div>
+            <span class="font-mono-code text-[11px] text-[var(--badge-ok)]">74,9 Mo</span>
+          </div>
+
+          <div id="stage-pill-2" class="stage-pill p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-table-columns text-[var(--badge-ok)]"></i>
+              <span class="font-display font-bold text-sm">Vue scindée & Ctrl+K</span>
+            </div>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">Split + Tear-Off</span>
+          </div>
+
+          <div id="stage-pill-3" class="stage-pill p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-tower-broadcast text-[var(--badge-ok)]"></i>
+              <span class="font-display font-bold text-sm">Azot Host HTTPS</span>
+            </div>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">1 clic</span>
+          </div>
+        </div>
+
+        <!-- Carte de démonstration animée au défilement -->
+        <div class="lg:col-span-7">
+          <div id="sticky-visual-box" class="rounded-3xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] p-7 sm:p-9 min-h-[320px] flex flex-col justify-between shadow-2xl transition-transform duration-300">
+            <div class="flex items-center justify-between border-b border-[var(--site-border)] pb-4">
+              <span id="sticky-vis-tag" class="font-mono-code text-xs text-[var(--badge-ok)] font-bold">01 · AZOT VAULT</span>
+              <div class="flex gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--site-border-strong)]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--site-border-strong)]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--badge-ok)]"></span>
+              </div>
+            </div>
+
+            <div id="sticky-vis-content" class="py-6 transition-all duration-300">
+              <div class="font-display text-2xl sm:text-3xl font-bold">Mots de passe chiffrés en local.</div>
+              <div class="grid grid-cols-3 gap-3 mt-6 font-mono-code text-xs text-center">
+                <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">AES-256-GCM</div>
+                <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Bulle Autofill</div>
+                <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Import CSV</div>
+              </div>
+            </div>
+
+            <div class="w-full h-1.5 rounded-full bg-[var(--site-bg)] overflow-hidden">
+              <div id="sticky-sub-progress" class="h-full bg-[var(--badge-ok)] transition-all duration-150" style="width: 25%;"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       3. BENCHMARK RAM RÉEL : COMET VS FIREFOX VS AZOT (COMPTEURS ANIMÉS)
+       ======================================================================== -->
+  <section id="benchmark" class="relative z-10 py-20 px-5 sm:px-8 max-w-5xl mx-auto">
     <div class="reveal-up flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
       <div>
         <span class="font-mono-code text-xs uppercase tracking-widest text-[var(--badge-ok)]">Gestionnaire des tâches Windows</span>
@@ -607,43 +878,40 @@
       </div>
     </div>
 
-    <div class="reveal-up rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] p-6 sm:p-8 space-y-6">
-      <!-- Comet (Perplexity) -->
+    <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] p-6 sm:p-8 space-y-6">
       <div class="space-y-2">
         <div class="flex items-center justify-between text-xs sm:text-sm">
           <div class="flex items-center gap-2.5">
             <span class="font-display font-bold">Comet</span>
             <span class="font-mono-code text-[11px] text-[var(--site-muted)]">18 processus</span>
           </div>
-          <span class="font-mono-code font-bold text-red-400">1 118,5 Mo</span>
+          <span class="ram-counter font-mono-code font-bold text-red-400" data-val="1118.5">1 118,5 Mo</span>
         </div>
         <div class="h-3.5 rounded-full bg-[var(--site-bg)] border border-[var(--site-border)] overflow-hidden p-0.5">
           <div id="bar-comet" data-target="100" class="ram-bar-fill h-full rounded-full bg-red-500/80"></div>
         </div>
       </div>
 
-      <!-- Firefox -->
       <div class="space-y-2">
         <div class="flex items-center justify-between text-xs sm:text-sm">
           <div class="flex items-center gap-2.5">
             <span class="font-display font-bold">Firefox</span>
             <span class="font-mono-code text-[11px] text-[var(--site-muted)]">10 processus</span>
           </div>
-          <span class="font-mono-code font-bold text-amber-400">750,3 Mo</span>
+          <span class="ram-counter font-mono-code font-bold text-amber-400" data-val="750.3">750,3 Mo</span>
         </div>
         <div class="h-3.5 rounded-full bg-[var(--site-bg)] border border-[var(--site-border)] overflow-hidden p-0.5">
           <div id="bar-firefox" data-target="67" class="ram-bar-fill h-full rounded-full bg-amber-400/80"></div>
         </div>
       </div>
 
-      <!-- Azot Browser -->
       <div class="space-y-2 pt-2 border-t border-[var(--site-border)]">
         <div class="flex items-center justify-between text-xs sm:text-sm">
           <div class="flex items-center gap-2.5">
-            <span class="font-display font-bold text-[var(--badge-ok)]">Azot Browser v1.1</span>
+            <span class="font-display font-bold text-[var(--badge-ok)]">Azot Browser v1.2</span>
             <span class="font-mono-code text-[11px] text-[var(--site-muted)]">6 processus</span>
           </div>
-          <span id="bench-azot-val" class="font-mono-code font-bold text-[var(--badge-ok)]">74,9 Mo</span>
+          <span id="bench-azot-val" class="ram-counter font-mono-code font-bold text-[var(--badge-ok)]" data-val="74.9">74,9 Mo</span>
         </div>
         <div class="h-4 rounded-full bg-[var(--site-bg)] border border-[var(--badge-ok)]/50 overflow-hidden p-0.5">
           <div id="bar-azot" data-target="7.2" class="ram-bar-fill h-full rounded-full bg-[var(--badge-ok)]"></div>
@@ -653,26 +921,24 @@
   </section>
 
   <!-- ========================================================================
-       3. LES 4 PILIERS D'AZOT (ZÉRO BLOAT DE TEXTE)
+       4. LES 6 PILIERS D'AZOT v1.2 (CARTES MAGNÉTIQUES INTERACTIVES)
        ======================================================================== -->
-  <section id="features" class="py-16 px-5 sm:px-8 max-w-5xl mx-auto">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <!-- Pilier 1 : Host intégré -->
-      <div class="reveal-up rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 sm:p-7 flex flex-col justify-between gap-5 transition">
+  <section id="features" class="relative z-10 py-16 px-5 sm:px-8 max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 flex flex-col justify-between gap-5">
         <div class="flex items-center justify-between">
           <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
             <i class="fa-solid fa-tower-broadcast text-sm"></i>
           </div>
-          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)] text-[var(--badge-ok)]">Première mondiale</span>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)] text-[var(--badge-ok)]">Intégré</span>
         </div>
         <div>
-          <h3 class="font-display text-xl font-bold">Azot Host intégré</h3>
-          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Publiez un dossier local en HTTPS public en un clic. Zéro terminal.</p>
+          <h3 class="font-display text-lg font-bold">Azot Host HTTPS</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Publiez un dossier local en HTTPS en un clic. Zéro terminal.</p>
         </div>
       </div>
 
-      <!-- Pilier 2 : Hibernation extrême -->
-      <div class="reveal-up rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 sm:p-7 flex flex-col justify-between gap-5 transition" style="transition-delay: 80ms;">
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 flex flex-col justify-between gap-5" style="transition-delay: 80ms;">
         <div class="flex items-center justify-between">
           <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
             <i class="fa-regular fa-snowflake text-sm"></i>
@@ -680,13 +946,38 @@
           <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)]">74,9 Mo</span>
         </div>
         <div>
-          <h3 class="font-display text-xl font-bold">Hibernation extrême</h3>
+          <h3 class="font-display text-lg font-bold">Hibernation extrême</h3>
           <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Détruit les processus inactifs en continu pour préserver votre RAM.</p>
         </div>
       </div>
 
-      <!-- Pilier 3 : Minimaliste mais complet -->
-      <div class="reveal-up rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 sm:p-7 flex flex-col justify-between gap-5 transition" style="transition-delay: 140ms;">
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 flex flex-col justify-between gap-5" style="transition-delay: 160ms;">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-solid fa-shield text-sm text-[var(--badge-ok)]"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)] text-[var(--badge-ok)]">AES-256</span>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold">Azot Vault</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Coffre-fort chiffré local avec saisie auto et Windows Hello.</p>
+        </div>
+      </div>
+
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 flex flex-col justify-between gap-5" style="transition-delay: 240ms;">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-solid fa-table-columns text-sm"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)]">Ctrl+K</span>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold">Vue scindée & Actions</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Deux onglets côte à côte, Tab Tear-Off, PiP et palette clavier.</p>
+        </div>
+      </div>
+
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 flex flex-col justify-between gap-5" style="transition-delay: 320ms;">
         <div class="flex items-center justify-between">
           <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
             <i class="fa-solid fa-puzzle-piece text-sm"></i>
@@ -694,13 +985,12 @@
           <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)]">.CRX & Shield</span>
         </div>
         <div>
-          <h3 class="font-display text-xl font-bold">Minimaliste mais complet</h3>
-          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Extensions Chrome, bloqueur natif et barre masquable façon Windows.</p>
+          <h3 class="font-display text-lg font-bold">Minimaliste & Extensible</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Extensions Chrome, bloqueur natif, thèmes JSON et barre modulable.</p>
         </div>
       </div>
 
-      <!-- Pilier 4 : Français & Sans télémétrie -->
-      <div class="reveal-up rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 sm:p-7 flex flex-col justify-between gap-5 transition" style="transition-delay: 200ms;">
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-6 flex flex-col justify-between gap-5" style="transition-delay: 400ms;">
         <div class="flex items-center justify-between">
           <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
             <i class="fa-solid fa-glasses text-sm"></i>
@@ -708,39 +998,38 @@
           <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)]">🇫🇷 0 Télémétrie</span>
         </div>
         <div>
-          <h3 class="font-display text-xl font-bold">Souverain & Privé</h3>
-          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Conçu en France. Navigation privée 100 % en RAM, sans aucune trace disque.</p>
+          <h3 class="font-display text-lg font-bold">Souverain & Privé</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Conçu en France. Navigation privée 100 % en RAM, zéro trace disque.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       4. ANIMATION FINALE CHORÉGRAPHIÉE AU SCROLL (STYLE ANTHROPIC)
+       5. ANIMATION FINALE CHORÉGRAPHIÉE AU SCROLL (STYLE ANTHROPIC)
        ======================================================================== -->
-  <section id="anthropic-finale">
+  <section id="anthropic-finale" class="relative z-10">
     <div class="finale-sticky px-5">
       <div class="finale-halo" id="finale-halo"></div>
+      <div class="finale-pulse-ring" id="finale-pulse"></div>
 
-      <!-- Symbole orbital géant dessiné dynamiquement par le scroll -->
       <div class="relative z-10 flex flex-col items-center gap-6">
-        <svg id="finale-svg" width="128" height="128" viewBox="0 0 100 100" fill="none">
+        <svg id="finale-svg" width="136" height="136" viewBox="0 0 100 100" fill="none">
           <circle id="finale-ring" class="finale-ring-path" cx="50" cy="50" r="38" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
           <line id="finale-axis" class="finale-axis-path" x1="32" y1="60" x2="68" y2="40" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
           <circle id="finale-n1" class="finale-node" cx="32" cy="60" r="8.5" fill="currentColor"/>
           <circle id="finale-n2" class="finale-node" cx="68" cy="40" r="8.5" fill="currentColor"/>
         </svg>
 
-        <!-- Typographie cinétique convergente -->
         <div class="flex items-center justify-center gap-3 sm:gap-5 font-display text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight">
           <span id="finale-w-left" class="finale-word-left">Reprenez</span>
           <span id="finale-w-right" class="finale-word-right">l'air.</span>
         </div>
 
         <div id="finale-cta-box" class="flex flex-col items-center gap-3 pt-4 opacity-0 transition-opacity duration-300">
-          <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/Release-1.1" target="_blank" rel="noopener noreferrer" class="px-7 py-4 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-base flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95">
+          <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="px-7 py-4 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-base flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95">
             <i class="fa-brands fa-windows text-lg"></i>
-            <span>Télécharger Azot v1.1</span>
+            <span>Télécharger Azot v1.2</span>
           </a>
           <span class="font-mono-code text-xs text-[var(--site-muted)]">Windows 10 / 11 · 64-bit · Gratuit & Sans télémétrie</span>
         </div>
@@ -750,7 +1039,81 @@
 
   <script>
     /* ==========================================================================
-       1. SYNCHRONISATION THÈME (PREVIEW AZOT -> SITE ENTIER)
+       1. CONSTELLATION GLOBALE RÉACTIVE AU CURSEUR ET AU SCROLL
+       ========================================================================== */
+    let scrollVelocity = 0;
+    let lastScrollY = window.scrollY;
+    const globalMouse = { x: -999, y: -999 };
+    let globalNodes = [];
+
+    function initGlobalConstellation() {
+      const c = document.getElementById('global-constellation');
+      if (!c) return;
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const count = Math.min(55, Math.floor((c.width * c.height) / 28000));
+      globalNodes = Array.from({ length: count }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25
+      }));
+    }
+
+    function loopGlobalConstellation() {
+      const c = document.getElementById('global-constellation');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const rgb = getComputedStyle(document.documentElement).getPropertyValue('--mesh-rgb').trim() || '255, 255, 255';
+
+      scrollVelocity *= 0.9;
+
+      for (let i = 0; i < globalNodes.length; i++) {
+        const n = globalNodes[i];
+        n.x += n.vx;
+        n.y += n.vy - scrollVelocity * 0.18;
+        if (n.x < 0) n.x = c.width;
+        if (n.x > c.width) n.x = 0;
+        if (n.y < 0) n.y = c.height;
+        if (n.y > c.height) n.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1.3, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb}, 0.28)`;
+        ctx.fill();
+
+        for (let j = i + 1; j < globalNodes.length; j++) {
+          const m = globalNodes[j];
+          const d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 140) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / 140) * 0.12})`;
+            ctx.stroke();
+          }
+        }
+
+        const md = Math.hypot(n.x - globalMouse.x, n.y - globalMouse.y);
+        if (md < 170) {
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(globalMouse.x, globalMouse.y);
+          ctx.strokeStyle = `rgba(${rgb}, ${(1 - md / 170) * 0.3})`;
+          ctx.stroke();
+        }
+      }
+      requestAnimationFrame(loopGlobalConstellation);
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      globalMouse.x = e.clientX;
+      globalMouse.y = e.clientY;
+    }, { passive: true });
+
+    /* ==========================================================================
+       2. SYNCHRONISATION THÈME (PREVIEW AZOT -> SITE ENTIER)
        ========================================================================== */
     function syncTheme(themeName) {
       document.documentElement.setAttribute('data-theme', themeName);
@@ -767,9 +1130,10 @@
     }
 
     /* ==========================================================================
-       2. EFFET 3D TILT INTERACTIF SUR LA FENÊTRE AZOT
+       3. EFFET 3D TILT + PARALLAXE SCROLL SUR LA FENÊTRE AZOT
        ========================================================================== */
     let isFlatMode = false;
+    let isHovering3D = false;
     const stage3D = document.getElementById('azot-3d-stage');
     const card3D = document.getElementById('azot-3d-card');
     const sheen = document.getElementById('specular-sheen');
@@ -782,19 +1146,20 @@
         label.textContent = 'Vue Plate';
       } else {
         card3D.classList.remove('flat-mode');
-        card3D.style.transform = 'rotateY(-9deg) rotateX(4deg)';
+        card3D.style.transform = 'rotateY(-8deg) rotateX(3.5deg)';
         label.textContent = 'Vue 3D Active';
       }
     }
 
     if (stage3D && card3D) {
+      stage3D.addEventListener('mouseenter', () => { isHovering3D = true; });
       stage3D.addEventListener('mousemove', (e) => {
         if (isFlatMode) return;
         const rect = stage3D.getBoundingClientRect();
         const nx = (e.clientX - rect.left) / rect.width;
         const ny = (e.clientY - rect.top) / rect.height;
-        const rotY = (nx - 0.5) * 18;
-        const rotX = (0.5 - ny) * 12;
+        const rotY = (nx - 0.5) * 20;
+        const rotX = (0.5 - ny) * 14;
         card3D.style.transform = `rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
         if (sheen) {
           sheen.style.setProperty('--mx', `${Math.round(nx * 100)}%`);
@@ -803,20 +1168,29 @@
       });
 
       stage3D.addEventListener('mouseleave', () => {
+        isHovering3D = false;
         if (isFlatMode) return;
-        card3D.style.transform = 'rotateY(-9deg) rotateX(4deg)';
+        card3D.style.transform = 'rotateY(-8deg) rotateX(3.5deg)';
       });
     }
 
     /* ==========================================================================
-       3. INTERACTIONS EN DIRECT DANS LA PREVIEW AZOT
+       4. INTERACTIONS EN DIRECT DANS LA PREVIEW AZOT v1.2
        ========================================================================== */
     let previewHibernation = true;
     let previewRam = 74.9;
-    let shieldCount = 263;
+    let shieldCount = 279;
+    const workspaces = ['Perso', 'Travail', 'Projet'];
+    let workspaceIdx = 0;
+
+    function cycleWorkspace() {
+      workspaceIdx = (workspaceIdx + 1) % workspaces.length;
+      document.getElementById('preview-workspace-label').textContent = workspaces[workspaceIdx];
+      notifyPreview('Espace : ' + workspaces[workspaceIdx]);
+    }
 
     function openPreviewPanel(name) {
-      ['home', 'host', 'settings', 'extensions', 'history'].forEach(p => {
+      ['home', 'vault', 'split', 'palette', 'host', 'settings', 'extensions', 'history'].forEach(p => {
         const el = document.getElementById('preview-pane-' + p);
         if (el) {
           el.classList.add('hidden');
@@ -852,17 +1226,12 @@
 
     function togglePreviewHibernation() {
       previewHibernation = !previewHibernation;
-      const status = document.getElementById('preview-hib-status');
       const ramEl = document.getElementById('preview-ram-val');
       if (previewHibernation) {
         previewRam = 74.9;
-        status.textContent = 'Actif';
-        status.className = 'text-[var(--badge-ok)] font-mono-code text-[9.5px] font-bold';
         notifyPreview('Hibernation extrême : 74,9 Mo');
       } else {
         previewRam = 149.1;
-        status.textContent = 'Off';
-        status.className = 'text-[var(--site-muted)] font-mono-code text-[9.5px] font-bold';
         notifyPreview('Mode standard : 149,1 Mo');
       }
       ramEl.textContent = previewRam.toFixed(1).replace('.', ',');
@@ -904,9 +1273,9 @@
     }
 
     /* ==========================================================================
-       4. GRAPHE RAM & TOILE D'ARAIGNÉE DANS LA PREVIEW
+       5. GRAPHE RAM & TOILE DE CONSTELLATION DANS LA PREVIEW
        ========================================================================== */
-    const ramPoints = Array.from({ length: 28 }, (_, i) => (i < 10 ? 142 : 74.9));
+    const ramPoints = Array.from({ length: 28 }, (_, i) => (i < 10 ? 158 : 74.9));
 
     function drawPreviewRam() {
       const c = document.getElementById('preview-ram-canvas');
@@ -926,10 +1295,16 @@
         ctx.lineTo(w, h * r);
         ctx.stroke();
       });
+      [0.25, 0.5, 0.75].forEach(r => {
+        ctx.beginPath();
+        ctx.moveTo(w * r, 0);
+        ctx.lineTo(w * r, h);
+        ctx.stroke();
+      });
 
       const stepX = w / (ramPoints.length - 1);
       const pts = ramPoints.map((v, i) => {
-        const norm = Math.max(0.1, Math.min(0.95, (v - 50) / 160));
+        const norm = Math.max(0.12, Math.min(0.92, (v - 50) / 160));
         return { x: i * stepX, y: h - 3 - norm * (h - 6) };
       });
 
@@ -970,7 +1345,6 @@
       if (el) el.textContent = val.toFixed(1).replace('.', ',');
     }, 1200);
 
-    // Toile d'araignée de la preview
     let spiderNodes = [];
     const spiderMouse = { x: -999, y: -999 };
 
@@ -1022,27 +1396,27 @@
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, 1.6, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${rgb}, 0.4)`;
+        ctx.fillStyle = `rgba(${rgb}, 0.45)`;
         ctx.fill();
 
         for (let j = i + 1; j < spiderNodes.length; j++) {
           const m = spiderNodes[j];
           const d = Math.hypot(n.x - m.x, n.y - m.y);
-          if (d < 115) {
+          if (d < 120) {
             ctx.beginPath();
             ctx.moveTo(n.x, n.y);
             ctx.lineTo(m.x, m.y);
-            ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / 115) * 0.2})`;
+            ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / 120) * 0.22})`;
             ctx.stroke();
           }
         }
 
         const md = Math.hypot(n.x - spiderMouse.x, n.y - spiderMouse.y);
-        if (md < 130) {
+        if (md < 135) {
           ctx.beginPath();
           ctx.moveTo(n.x, n.y);
           ctx.lineTo(spiderMouse.x, spiderMouse.y);
-          ctx.strokeStyle = `rgba(${rgb}, ${(1 - md / 130) * 0.45})`;
+          ctx.strokeStyle = `rgba(${rgb}, ${(1 - md / 135) * 0.48})`;
           ctx.stroke();
         }
       }
@@ -1050,8 +1424,45 @@
     }
 
     /* ==========================================================================
-       5. BENCHMARK RAM INTERACTIF & REVEAL AU SCROLL
+       6. CARTES MAGNÉTIQUES INTERACTIVES
        ========================================================================== */
+    document.querySelectorAll('.magnetic-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        card.style.setProperty('--cx', `${x}px`);
+        card.style.setProperty('--cy', `${y}px`);
+        const rx = ((y / r.height) - 0.5) * -5;
+        const ry = ((x / r.width) - 0.5) * 5;
+        card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    /* ==========================================================================
+       7. BENCHMARK RAM INTERACTIF & COMPTEURS ANIMÉS
+       ========================================================================== */
+    function animateRamCounters(container) {
+      container.querySelectorAll('.ram-counter').forEach(el => {
+        if (el.dataset.animated) return;
+        el.dataset.animated = '1';
+        const target = parseFloat(el.dataset.val);
+        const start = performance.now();
+        const dur = 1100;
+        function step(now) {
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 3);
+          const cur = (target * ease).toFixed(1).replace('.', ',');
+          el.textContent = (target >= 1000 && t >= 1 ? '1 118,5' : cur) + ' Mo';
+          if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
     function setBenchMode(mode) {
       const btnHib = document.getElementById('bench-mode-hib');
       const btnIdle = document.getElementById('bench-mode-idle');
@@ -1078,16 +1489,118 @@
           entry.target.querySelectorAll('.ram-bar-fill').forEach(bar => {
             bar.style.width = bar.dataset.target + '%';
           });
+          animateRamCounters(entry.target);
         }
       });
-    }, { threshold: 0.18 });
+    }, { threshold: 0.16 });
 
     document.querySelectorAll('.reveal-up').forEach(el => revealObserver.observe(el));
 
     /* ==========================================================================
-       6. CHORÉGRAPHIE FINALE AU SCROLL (STYLE ANTHROPIC)
+       8. MOTEUR CENTRAL DE SCROLL (BARRE + PARALLAXE HERO + STICKY + FINALE)
        ========================================================================== */
-    function updateAnthropicFinale() {
+    const stickyStages = [
+      {
+        tag: '01 · AZOT VAULT',
+        html: `
+          <div class="font-display text-2xl sm:text-3xl font-bold">Mots de passe chiffrés en local.</div>
+          <div class="grid grid-cols-3 gap-3 mt-6 font-mono-code text-xs text-center">
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">AES-256-GCM</div>
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Bulle Autofill</div>
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Windows Hello</div>
+          </div>`
+      },
+      {
+        tag: '02 · HIBERNATION EXTRÊME',
+        html: `
+          <div class="font-display text-2xl sm:text-3xl font-bold text-[var(--badge-ok)]">74,9 Mo au repos.</div>
+          <div class="grid grid-cols-3 gap-3 mt-6 font-mono-code text-xs text-center">
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">6 processus</div>
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Décharge auto</div>
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Reprise 0 ms</div>
+          </div>`
+      },
+      {
+        tag: '03 · VUE SCINDÉE & CTRL+K',
+        html: `
+          <div class="font-display text-2xl sm:text-3xl font-bold">Deux onglets. Zéro friction.</div>
+          <div class="grid grid-cols-3 gap-3 mt-6 font-mono-code text-xs text-center">
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Split View</div>
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Tab Tear-Off</div>
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Thèmes JSON</div>
+          </div>`
+      },
+      {
+        tag: '04 · AZOT HOST HTTPS',
+        html: `
+          <div class="font-display text-2xl sm:text-3xl font-bold">Un dossier en ligne en 1 clic.</div>
+          <div class="grid grid-cols-3 gap-3 mt-6 font-mono-code text-xs text-center">
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Tunnel HTTPS</div>
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Zéro terminal</div>
+            <div class="p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">URL publique</div>
+          </div>`
+      }
+    ];
+    let currentStickyIdx = -1;
+
+    function updateScrollEffects() {
+      const sy = window.scrollY;
+      scrollVelocity = sy - lastScrollY;
+      lastScrollY = sy;
+
+      // 1. Barre de progression globale
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const bar = document.getElementById('scroll-progress-bar');
+      if (bar && docHeight > 0) {
+        bar.style.width = `${Math.min(100, Math.max(0, (sy / docHeight) * 100)).toFixed(2)}%`;
+      }
+
+      // 2. Parallaxe du Hero + Redressement progressif de l'UI 3D au scroll
+      const heroLeft = document.getElementById('hero-left-col');
+      if (heroLeft && sy < 700) {
+        heroLeft.style.transform = `translateY(${(sy * 0.14).toFixed(1)}px)`;
+        heroLeft.style.opacity = Math.max(0.15, 1 - sy / 680).toFixed(2);
+      }
+      if (card3D && !isFlatMode && !isHovering3D && sy < 700) {
+        const ratio = Math.min(1, sy / 450);
+        const rY = -8 * (1 - ratio);
+        const rX = 3.5 * (1 - ratio);
+        card3D.style.transform = `rotateY(${rY.toFixed(2)}deg) rotateX(${rX.toFixed(2)}deg) translateY(${(sy * -0.06).toFixed(1)}px)`;
+      }
+
+      // 3. Scène Sticky Scrollytelling
+      const stickySec = document.getElementById('sticky-showcase');
+      if (stickySec) {
+        const sRect = stickySec.getBoundingClientRect();
+        const sScrollable = stickySec.offsetHeight - window.innerHeight;
+        if (sScrollable > 0) {
+          const sp = Math.max(0, Math.min(0.999, -sRect.top / sScrollable));
+          const idx = Math.floor(sp * 4);
+          const subBar = document.getElementById('sticky-sub-progress');
+          if (subBar) subBar.style.width = `${((sp * 100)).toFixed(1)}%`;
+
+          if (idx !== currentStickyIdx) {
+            currentStickyIdx = idx;
+            for (let i = 0; i < 4; i++) {
+              const pill = document.getElementById('stage-pill-' + i);
+              if (pill) pill.classList.toggle('active', i === idx);
+            }
+            const tagEl = document.getElementById('sticky-vis-tag');
+            const contentEl = document.getElementById('sticky-vis-content');
+            const boxEl = document.getElementById('sticky-visual-box');
+            if (tagEl && contentEl && stickyStages[idx]) {
+              tagEl.textContent = stickyStages[idx].tag;
+              contentEl.innerHTML = stickyStages[idx].html;
+              if (boxEl) {
+                boxEl.style.transform = 'scale(0.985)';
+                setTimeout(() => { boxEl.style.transform = 'scale(1)'; }, 140);
+              }
+            }
+          }
+        }
+      }
+
+      // 4. Finale monumentale style Anthropic
       const section = document.getElementById('anthropic-finale');
       if (!section) return;
       const rect = section.getBoundingClientRect();
@@ -1097,7 +1610,6 @@
       const raw = -rect.top / scrollable;
       const p = Math.max(0, Math.min(1, raw));
 
-      // Tracé du cercle orbital (0 -> 0.55)
       const ringP = Math.min(1, p / 0.55);
       const ring = document.getElementById('finale-ring');
       if (ring) {
@@ -1105,55 +1617,62 @@
         ring.style.transform = `rotate(${(-110 + ringP * 110).toFixed(1)}deg)`;
       }
 
-      // Tracé de l'axe diagonal (0.25 -> 0.65)
       const axisP = Math.max(0, Math.min(1, (p - 0.25) / 0.4));
       const axis = document.getElementById('finale-axis');
       if (axis) axis.style.strokeDashoffset = (56 * (1 - axisP)).toFixed(1);
 
-      // Apparition élastique des 2 nœuds orbitaux (0.45 -> 0.75)
       const nodeP = Math.max(0, Math.min(1, (p - 0.45) / 0.3));
       const n1 = document.getElementById('finale-n1');
       const n2 = document.getElementById('finale-n2');
       if (n1) n1.style.transform = `scale(${nodeP.toFixed(2)})`;
       if (n2) n2.style.transform = `scale(${Math.max(0, Math.min(1, (p - 0.52) / 0.28)).toFixed(2)})`;
 
-      // Convergence typographique « Reprenez l'air. » (0.4 -> 0.85)
       const textP = Math.max(0, Math.min(1, (p - 0.4) / 0.45));
       const wL = document.getElementById('finale-w-left');
       const wR = document.getElementById('finale-w-right');
       if (wL) {
-        wL.style.transform = `translateX(${(-70 * (1 - textP)).toFixed(1)}px)`;
+        wL.style.transform = `translateX(${(-75 * (1 - textP)).toFixed(1)}px)`;
         wL.style.opacity = textP.toFixed(2);
       }
       if (wR) {
-        wR.style.transform = `translateX(${(70 * (1 - textP)).toFixed(1)}px)`;
+        wR.style.transform = `translateX(${(75 * (1 - textP)).toFixed(1)}px)`;
         wR.style.opacity = textP.toFixed(2);
       }
 
-      // Halo lumineux + CTA final (0.75 -> 1.0)
       const halo = document.getElementById('finale-halo');
       if (halo) {
-        halo.style.transform = `scale(${(0.5 + p * 0.7).toFixed(2)})`;
+        halo.style.transform = `scale(${(0.5 + p * 0.8).toFixed(2)})`;
         halo.style.opacity = (0.15 + p * 0.85).toFixed(2);
       }
+
+      const pulse = document.getElementById('finale-pulse');
+      if (pulse) {
+        const pulseP = Math.max(0, (p - 0.65) / 0.35);
+        pulse.style.transform = `scale(${(0.8 + pulseP * 2.2).toFixed(2)})`;
+        pulse.style.opacity = (pulseP > 0 ? (1 - pulseP) * 0.55 : 0).toFixed(2);
+      }
+
       const cta = document.getElementById('finale-cta-box');
       if (cta) {
-        cta.style.opacity = p > 0.78 ? '1' : '0';
-        cta.style.pointerEvents = p > 0.78 ? 'auto' : 'none';
+        cta.style.opacity = p > 0.76 ? '1' : '0';
+        cta.style.pointerEvents = p > 0.76 ? 'auto' : 'none';
       }
     }
 
-    window.addEventListener('scroll', updateAnthropicFinale, { passive: true });
+    window.addEventListener('scroll', updateScrollEffects, { passive: true });
     window.addEventListener('resize', () => {
+      initGlobalConstellation();
       initPreviewSpider();
-      updateAnthropicFinale();
+      updateScrollEffects();
     });
 
     document.addEventListener('DOMContentLoaded', () => {
+      initGlobalConstellation();
+      loopGlobalConstellation();
       initPreviewSpider();
       loopPreviewSpider();
       drawPreviewRam();
-      updateAnthropicFinale();
+      updateScrollEffects();
     });
   </script>
 </body>
