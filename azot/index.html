@@ -1568,7 +1568,7 @@
             <div class="space-y-1">
               <div class="inline-flex items-center gap-2 font-mono-code text-xs text-[var(--badge-ok)]">
                 <i class="fa-brands fa-apple"></i>
-                <span>iOS détecté · IPA disponible à la racine du site</span>
+                <span>iOS détecté</span>
               </div>
               <h2 class="font-display text-2xl sm:text-3xl font-bold">Installer Azot Browser sur iOS via Sideloadly</h2>
               <p class="text-xs sm:text-sm text-[var(--site-muted)]">
@@ -1740,11 +1740,11 @@
       const heroBadge = document.getElementById('hero-os-badge');
       if (heroBadge) {
         if (os === 'windows') {
-          heroBadge.textContent = '🇫🇷 0 Télémétrie · Disponible sur Windows · 74,9 Mo';
+          heroBadge.textContent = 'Disponible sur Windows ';
         } else if (os === 'ios') {
-          heroBadge.textContent = '🇫🇷 0 Télémétrie · iPhone détecté (IPA + Sideloadly)';
+          heroBadge.textContent = 'iPhone détecté';
         } else {
-          heroBadge.textContent = `🇫🇷 0 Télémétrie · Non disponible sur ${osNames[os]}`;
+          heroBadge.textContent = `Non disponible sur ${osNames[os]}`;
         }
       }
 
