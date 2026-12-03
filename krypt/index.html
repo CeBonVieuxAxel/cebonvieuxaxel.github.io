@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KRYPT — Vos secrets, sans le bruit.</title>
+  <title>KRYPT — Projet archivé & Code libre</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -208,16 +208,17 @@
           <circle cx="41" cy="44" r="3.5" fill="currentColor"/>
         </svg>
         <span>KRYPT</span>
+        <span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-mono tracking-normal text-amber-300">Archivé</span>
       </a>
 
       <nav class="hidden sm:flex items-center gap-1 glass-pill px-2 py-1 rounded-full pointer-events-auto">
         <a href="#preview" class="px-3.5 py-1 rounded-full text-xs text-zinc-400 hover:text-white transition-colors">Aperçu</a>
-        <a href="#installer" class="px-3.5 py-1 rounded-full text-xs text-zinc-400 hover:text-white transition-colors">Installation</a>
-        <a href="https://github.com/CeBonVieuxAxel/Krypt" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1 rounded-full text-xs text-zinc-400 hover:text-white transition-colors">GitHub</a>
+        <a href="#installer" class="px-3.5 py-1 rounded-full text-xs text-zinc-400 hover:text-white transition-colors">Archive</a>
+        <a href="https://github.com/CeBonVieuxAxel/Krypt" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1 rounded-full text-xs text-zinc-400 hover:text-white transition-colors">Code source libre</a>
       </nav>
 
-      <a href="https://github.com/CeBonVieuxAxel/Krypt/releases/latest" target="_blank" rel="noopener noreferrer" class="pointer-events-auto px-4 py-1.5 rounded-full text-xs font-semibold text-black transition-all hover:opacity-90" style="background-color: var(--accent); box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.22);">
-        Télécharger
+      <a href="https://github.com/CeBonVieuxAxel/Krypt" target="_blank" rel="noopener noreferrer" class="pointer-events-auto px-4 py-1.5 rounded-full text-xs font-semibold text-black transition-all hover:opacity-90" style="background-color: var(--accent); box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.22);">
+        Code Libre
       </a>
     </div>
   </header>
@@ -226,6 +227,17 @@
 
     <!-- HERO SECTION -->
     <section class="pt-32 pb-12 px-4 sm:px-8 max-w-6xl mx-auto flex flex-col items-center text-center">
+      <!-- Bandeau d'annonce : Projet arrêté & Code complètement libre -->
+      <div class="mb-7 max-w-2xl w-full rounded-2xl bg-amber-500/[0.08] border border-amber-400/25 px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-center gap-2.5 text-xs sm:text-sm text-zinc-200 shadow-lg">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 font-mono text-[11px] font-semibold text-amber-300 shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          Projet arrêté
+        </span>
+        <p class="text-zinc-300 leading-relaxed">
+          Ce projet n'est plus continué. Le code est <strong class="text-white font-semibold">complètement libre à tout le monde</strong> (consultation, fork et réutilisation).
+        </p>
+      </div>
+
       <div class="w-16 h-16 rounded-full glass-pill flex items-center justify-center mb-6">
         <svg class="w-8 h-8 transition-colors duration-300" style="color: var(--accent);" viewBox="0 0 64 64" fill="none">
           <circle cx="32" cy="32" r="24" stroke="currentColor" stroke-opacity="0.25" stroke-width="2.2"/>
@@ -244,18 +256,18 @@
       </p>
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-        <a href="https://github.com/CeBonVieuxAxel/Krypt/releases/latest" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-xs sm:text-sm font-semibold text-black transition-all hover:-translate-y-0.5" style="background-color: var(--accent); box-shadow: 0 0 36px rgba(var(--accent-rgb), 0.24);">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          <span>Télécharger pour Windows</span>
-        </a>
-
-        <a href="https://github.com/CeBonVieuxAxel/Krypt" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-full glass-pill text-xs sm:text-sm text-zinc-300 hover:text-white hover:border-white/25 transition-all">
+        <a href="https://github.com/CeBonVieuxAxel/Krypt" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-xs sm:text-sm font-semibold text-black transition-all hover:-translate-y-0.5" style="background-color: var(--accent); box-shadow: 0 0 36px rgba(var(--accent-rgb), 0.24);">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
             <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
           </svg>
-          <span>GitHub</span>
+          <span>Accéder au code source libre</span>
+        </a>
+
+        <a href="https://github.com/CeBonVieuxAxel/Krypt/releases/latest" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-full glass-pill text-xs sm:text-sm text-zinc-300 hover:text-white hover:border-white/25 transition-all">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Dernière version archivée</span>
         </a>
       </div>
     </section>
@@ -266,7 +278,7 @@
 
         <!-- Barre de titre frameless Windows -->
         <div class="h-9 px-4 flex items-center justify-between border-b border-white/[0.06] bg-black/40">
-          <span class="text-[10px] font-semibold tracking-[0.24em] text-zinc-500">KRYPT</span>
+          <span class="text-[10px] font-semibold tracking-[0.24em] text-zinc-500">KRYPT · ARCHIVE OPEN SOURCE</span>
           <div class="flex items-center gap-3 text-zinc-500">
             <span class="w-2.5 h-[1px] bg-current"></span>
             <span class="w-2.5 h-2.5 border border-current rounded-[1px]"></span>
@@ -428,8 +440,23 @@
       </div>
     </section>
 
-    <!-- SECTION INSTALLATION WINDOWS (ÉPURÉE) -->
+    <!-- SECTION ARCHIVE & CODE LIBRE -->
     <section id="installer" class="py-16 px-4 sm:px-8 max-w-4xl mx-auto space-y-6">
+      <div class="glass-card rounded-2xl p-6 sm:p-7 border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 text-xs font-mono text-amber-300">
+            <span>FIN DE DÉVELOPPEMENT · CODE OUVERT</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-semibold text-white">Projet archivé et 100 % libre</h2>
+          <p class="text-xs sm:text-sm text-zinc-400 max-w-xl leading-relaxed">
+            KRYPT n'est plus maintenu en tant qu'application séparée. L'intégralité de son code source est ouverte et libre à tout le monde : vous pouvez le cloner, le modifier ou le réutiliser librement dans vos propres projets.
+          </p>
+        </div>
+        <a href="https://github.com/CeBonVieuxAxel/Krypt" target="_blank" rel="noopener noreferrer" class="shrink-0 px-5 py-2.5 rounded-xl text-xs font-semibold text-black transition-all hover:opacity-90" style="background-color: var(--accent);">
+          Voir sur GitHub ↗
+        </a>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- Windows -->
         <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4 border-white/20">
@@ -438,7 +465,7 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M3 5.3L10.2 4.3V11.3H3V5.3ZM3 18.7L10.2 19.7V12.7H3V18.7ZM11.1 4.2L21 2.8V11.3H11.1V4.2ZM11.1 19.8L21 21.2V12.7H11.1V19.8Z"/>
               </svg>
-              <span class="text-sm font-medium">Windows</span>
+              <span class="text-sm font-medium">Windows (Archive)</span>
             </div>
             <span class="text-[11px] font-mono text-zinc-400">v1.0.0</span>
           </div>
@@ -456,7 +483,7 @@
             <span class="text-sm font-medium">macOS</span>
           </div>
           <div class="py-2 px-3 rounded-xl bg-white/[0.03] border border-white/10 text-center text-xs font-mono text-zinc-500">
-            Non disponible
+            Projet arrêté
           </div>
         </div>
 
@@ -469,19 +496,19 @@
             <span class="text-sm font-medium">Linux</span>
           </div>
           <div class="py-2 px-3 rounded-xl bg-white/[0.03] border border-white/10 text-center text-xs font-mono text-zinc-500">
-            Non disponible
+            Projet arrêté
           </div>
         </div>
       </div>
 
-      <!-- Commande PowerShell -->
+      <!-- Commande Git Clone (Code libre) -->
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between text-xs font-mono text-zinc-400">
-          <span>PowerShell (Windows)</span>
+          <span>Cloner le code source libre</span>
           <a href="https://github.com/CeBonVieuxAxel/Krypt" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">CeBonVieuxAxel/Krypt ↗</a>
         </div>
         <div class="glass-pill rounded-xl p-3 sm:px-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <code id="ps-install-cmd" class="font-mono text-xs text-zinc-200 overflow-x-auto whitespace-nowrap py-0.5">$r = irm "https://api.github.com/repos/CeBonVieuxAxel/Krypt/releases/latest"; $a = $r.assets | Where-Object { $_.name -like "*.exe" } | Select-Object -First 1; iwr $a.browser_download_url -OutFile "$env:TEMP\$($a.name)"; Start-Process "$env:TEMP\$($a.name)"</code>
+          <code id="ps-install-cmd" class="font-mono text-xs text-zinc-200 overflow-x-auto whitespace-nowrap py-0.5">git clone https://github.com/CeBonVieuxAxel/Krypt.git</code>
           <button type="button" onclick="copyPsCommand(this)" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition-colors">
             Copier
           </button>
@@ -495,7 +522,7 @@
   <footer class="relative z-10 border-t border-white/[0.07] py-8 px-4 sm:px-8 mt-8">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
       <div>
-        KRYPT — Créé par <a href="https://github.com/CeBonVieuxAxel" target="_blank" rel="noopener noreferrer" class="text-white font-medium hover:underline">Axel LEFEBVRE</a>
+        KRYPT (Projet arrêté · Code libre à tous) — Créé par <a href="https://github.com/CeBonVieuxAxel" target="_blank" rel="noopener noreferrer" class="text-white font-medium hover:underline">Axel LEFEBVRE</a>
       </div>
       <a href="https://github.com/CeBonVieuxAxel/Krypt" target="_blank" rel="noopener noreferrer" class="font-mono hover:text-white transition-colors">
         https://github.com/CeBonVieuxAxel/Krypt
