@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Azot Browser — Changelogs par OS (Windows, iOS, macOS, Linux, Android)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" type="image/png" href="./azot-logo.png" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THÈMES SYNCHRONISÉS
+       ========================================================================== */
+    :root, [data-theme="obsidian"] {
+      --site-bg: #050507;
+      --site-surface: #0b0b0f;
+      --site-card: #101016;
+      --site-border: #20202a;
+      --site-border-strong: #3c3c4e;
+      --site-ink: #fafafa;
+      --site-muted: #8a8a9c;
+      --site-accent: #ffffff;
+      --site-accent-ink: #050507;
+      --badge-ok: #10b981;
+      --badge-info: #38bdf8;
+      --badge-warn: #f59e0b;
+      --badge-sec: #f43f5e;
+      --mesh-rgb: 255, 255, 255;
+      --glow-color: rgba(255, 255, 255, 0.12);
+    }
+
+    [data-theme="paper"] {
+      --site-bg: #f6f5f2;
+      --site-surface: #ffffff;
+      --site-card: #faf9f6;
+      --site-border: #e2dfd7;
+      --site-border-strong: #b8b3a6;
+      --site-ink: #141413;
+      --site-muted: #5e5d59;
+      --site-accent: #141413;
+      --site-accent-ink: #faf9f6;
+      --badge-ok: #059669;
+      --badge-info: #0284c7;
+      --badge-warn: #d97706;
+      --badge-sec: #e11d48;
+      --mesh-rgb: 20, 20, 19;
+      --glow-color: rgba(20, 20, 19, 0.07);
+    }
+
+    [data-theme="cobalt"] {
+      --site-bg: #050a17;
+      --site-surface: #0b132b;
+      --site-card: #101c3d;
+      --site-border: #1d2f5e;
+      --site-border-strong: #3b5998;
+      --site-ink: #f0f5ff;
+      --site-muted: #8da2d4;
+      --site-accent: #38bdf8;
+      --site-accent-ink: #050a17;
+      --badge-ok: #34d399;
+      --badge-info: #38bdf8;
+      --badge-warn: #fbbf24;
+      --badge-sec: #fb7185;
+      --mesh-rgb: 56, 189, 248;
+      --glow-color: rgba(56, 189, 248, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--site-bg);
+      color: var(--site-ink);
+      font-family: 'Inter', -apple-system, sans-serif;
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+    }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--site-bg);
+    }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* ==========================================================================
+       ANIMATION D'ENTRÉE STYLE ANTHROPIC (INTRO CHORÉGRAPHIÉE)
+       ========================================================================== */
+    @keyframes introRingDraw {
+      0% { stroke-dashoffset: 250; transform: rotate(-120deg); }
+      100% { stroke-dashoffset: 0; transform: rotate(0deg); }
+    }
+    @keyframes introAxisDraw {
+      0% { stroke-dashoffset: 60; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes introNodePop {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.22); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes introLetterIn {
+      0% { opacity: 0; transform: translateY(18px); letter-spacing: 0.75em; filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0); letter-spacing: 0.42em; filter: blur(0px); }
+    }
+    @keyframes introCurtainUp {
+      0% { transform: translateY(0%); opacity: 1; }
+      100% { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+    }
+
+    #anthropic-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--site-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      animation: introCurtainUp 0.95s cubic-bezier(0.76, 0, 0.24, 1) 1.55s forwards;
+    }
+    .intro-ring {
+      stroke-dasharray: 250;
+      stroke-dashoffset: 250;
+      transform-origin: 50px 50px;
+      animation: introRingDraw 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+    }
+    .intro-axis {
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: introAxisDraw 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+    }
+    .intro-n1 {
+      transform-origin: 32px 60px;
+      transform: scale(0);
+      animation: introNodePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.65s forwards;
+    }
+    .intro-n2 {
+      transform-origin: 68px 40px;
+      transform: scale(0);
+      animation: introNodePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.78s forwards;
+    }
+    .intro-wordmark {
+      opacity: 0;
+      animation: introLetterIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+    }
+
+    /* Égaliseur audio miniature */
+    @keyframes eqPulse {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+    .eq-bar {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--badge-ok);
+    }
+    .audio-playing .eq-bar:nth-child(1) { animation: eqPulse 0.9s ease-in-out infinite; }
+    .audio-playing .eq-bar:nth-child(2) { animation: eqPulse 0.65s ease-in-out 0.2s infinite; }
+    .audio-playing .eq-bar:nth-child(3) { animation: eqPulse 0.8s ease-in-out 0.4s infinite; }
+
+    /* Constellation subtile en arrière-plan */
+    #global-constellation {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.42;
+    }
+
+    /* Barre de lecture globale en haut */
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--badge-ok), var(--site-accent));
+      box-shadow: 0 0 12px var(--badge-ok);
+      z-index: 60;
+    }
+
+    /* ==========================================================================
+       TYPOGRAPHIE CINÉTIQUE STYLE ANTHROPIC
+       ========================================================================== */
+    @keyframes wordRise {
+      0% { opacity: 0; transform: translateY(115%) rotateX(-22deg); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0%) rotateX(0deg); filter: blur(0px); }
+    }
+    @keyframes heroFadeLift {
+      0% { opacity: 0; transform: translateY(24px) scale(0.985); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .word-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 0.08em;
+    }
+    .word-rise {
+      display: inline-block;
+      opacity: 0;
+      animation: wordRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .hero-stagger {
+      opacity: 0;
+      animation: heroFadeLift 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .reveal-release {
+      opacity: 0;
+      transform: translateY(42px) scale(0.985);
+      filter: blur(4px);
+      transition:
+        opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-release.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0px);
+    }
+
+    .magnetic-card {
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .magnetic-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(420px circle at var(--cx, 50%) var(--cy, 50%), var(--glow-color), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .magnetic-card:hover::before { opacity: 1; }
+
+    /* Onglets OS (Catégories principales par plateforme) */
+    .os-tab-card {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+    }
+    .os-tab-card.active {
+      background: var(--site-card);
+      border-color: var(--badge-ok);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--badge-ok);
+      transform: translateY(-2px);
+    }
+
+    /* Rail vertical de progression de la timeline */
+    .timeline-track {
+      position: relative;
+    }
+    .timeline-track::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 1.5px;
+      background: var(--site-border);
+    }
+    .timeline-fill {
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      width: 1.5px;
+      height: 0%;
+      background: var(--badge-ok);
+      box-shadow: 0 0 10px var(--badge-ok);
+      transition: height 0.15s ease-out;
+    }
+    .nav-version-dot {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .nav-version-item.active .nav-version-dot {
+      background: var(--badge-ok);
+      border-color: var(--badge-ok);
+      box-shadow: 0 0 12px var(--badge-ok);
+      transform: scale(1.25);
+    }
+    .nav-version-item.active .nav-version-label {
+      color: var(--site-ink);
+      transform: translateX(4px);
+    }
+
+    /* Finale vectorielle pilotée par le scroll */
+    #anthropic-finale {
+      position: relative;
+      min-height: 155vh;
+    }
+    .finale-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .finale-halo {
+      position: absolute;
+      width: 680px;
+      height: 680px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow-color) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .finale-ring-path {
+      stroke-dasharray: 290;
+      stroke-dashoffset: 290;
+      transform-origin: 50px 50px;
+    }
+    .finale-axis-path {
+      stroke-dasharray: 56;
+      stroke-dashoffset: 56;
+    }
+    .finale-node {
+      transform-origin: center;
+      transform: scale(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       0. ANIMATION D'ENTRÉE STYLE ANTHROPIC
+       ======================================================================== -->
+  <div id="anthropic-intro" aria-hidden="true">
+    <svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+      <circle class="intro-ring" cx="50" cy="50" r="38" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      <line class="intro-axis" x1="32" y1="60" x2="68" y2="40" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      <circle class="intro-n1" cx="32" cy="60" r="8.5" fill="currentColor"/>
+      <circle class="intro-n2" cx="68" cy="40" r="8.5" fill="currentColor"/>
+    </svg>
+    <div class="intro-wordmark font-display text-sm font-bold pl-[0.42em]">AZOT</div>
+  </div>
+
+  <!-- Contrôleur flottant de musique de fond ambiante -->
+  <button id="ambient-audio-btn" onclick="toggleAmbientMusic()" title="Musique de fond Azot Ambient" class="fixed bottom-4 left-4 z-50 px-3 py-2 rounded-full bg-[var(--site-surface)]/90 backdrop-blur-md border border-[var(--site-border)] hover:border-[var(--site-border-strong)] flex items-center gap-2 text-[11px] sm:text-xs font-mono-code shadow-xl transition hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+    <div id="eq-bars" class="flex items-end gap-[2px] h-3.5">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </div>
+    <span id="ambient-audio-label" class="text-[var(--site-muted)]">Ambiance : Off</span>
+  </button>
+
+  <canvas id="global-constellation"></canvas>
+  <div id="scroll-progress-bar"></div>
+
+  <!-- Header minimaliste fixe -->
+  <header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md border-b border-[var(--site-border)] bg-[var(--site-bg)]/85 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <a href="../index.html" class="flex items-center gap-2.5 group shrink-0">
+        <svg class="transition-transform duration-500 group-hover:rotate-45" width="22" height="22" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.4"/>
+          <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>
+          <circle cx="24.5" cy="14.5" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="font-display font-bold text-sm sm:text-base tracking-wider">AZOT</span>
+        <span class="font-mono-code text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full border border-[var(--site-border-strong)] text-[var(--site-muted)]">CHANGELOGS</span>
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="hidden sm:flex items-center gap-1.5 mr-2 px-2 py-1 rounded-full bg-[var(--site-surface)] border border-[var(--site-border)]">
+          <button onclick="setTheme('obsidian')" title="Obsidian" class="w-4 h-4 rounded-full bg-[#050507] border border-zinc-500 hover:scale-110 transition cursor-pointer"></button>
+          <button onclick="setTheme('paper')" title="Paper (Éditorial)" class="w-4 h-4 rounded-full bg-[#f6f5f2] border border-zinc-400 hover:scale-110 transition cursor-pointer"></button>
+          <button onclick="setTheme('cobalt')" title="Cobalt" class="w-4 h-4 rounded-full bg-[#38bdf8] hover:scale-110 transition cursor-pointer"></button>
+        </div>
+
+        <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases" target="_blank" rel="noopener noreferrer" aria-label="Releases GitHub" title="Toutes les releases sur GitHub" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-[var(--site-ink)] flex items-center justify-center text-sm sm:text-base transition hover:border-[var(--site-border-strong)] hover:-translate-y-0.5 active:scale-95">
+          <i class="fa-brands fa-github"></i>
+        </a>
+        <div id="header-os-cta"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       1. HERO ÉDITORIAL CINÉTIQUE + SÉLECTEUR DE CATÉGORIE PAR OS
+       ======================================================================== -->
+  <section id="top" class="relative z-10 pt-24 sm:pt-32 pb-10 px-4 sm:px-8 max-w-6xl mx-auto">
+    <div id="hero-parallax" class="flex flex-col gap-6">
+      <div class="hero-stagger inline-flex items-center gap-2.5 self-start px-3.5 py-1.5 rounded-full bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-[11px] sm:text-xs" style="animation-delay: 1.7s;">
+        <span class="w-2 h-2 rounded-full bg-[var(--badge-ok)] animate-pulse"></span>
+        <span id="hero-detected-os-pill">Notes de version multi-plateformes</span>
+      </div>
+
+      <h1 class="font-display text-4xl sm:text-6xl lg:text-[66px] font-bold tracking-tight leading-[1.03] max-w-4xl">
+        <span class="word-mask"><span class="word-rise" style="animation-delay: 1.76s;">Chaque</span></span>
+        <span class="word-mask"><span class="word-rise" style="animation-delay: 1.84s;">plateforme,</span></span><br/>
+        <span class="word-mask"><span class="word-rise" style="animation-delay: 1.93s;">documentée.</span></span>
+      </h1>
+
+      <p class="hero-stagger text-sm sm:text-base text-[var(--site-muted)] max-w-2xl leading-relaxed" style="animation-delay: 2.05s;">
+        Sélectionnez un système d'exploitation pour consulter son historique dédié, ses correctifs de sécurité, ses métriques RAM et son état de disponibilité.
+      </p>
+
+      <!-- ====================================================================
+           CATÉGORIES PAR OS (5 CARTES PLATEFORMES)
+           ==================================================================== -->
+      <div class="hero-stagger grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-2" style="animation-delay: 2.12s;" id="os-category-tabs">
+        <!-- WINDOWS -->
+        <button onclick="selectOSCategory('windows')" id="os-tab-windows" class="os-tab-card active p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] text-left flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between w-full">
+            <i class="fa-brands fa-windows text-lg text-[var(--site-ink)]"></i>
+            <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--badge-ok)]/15 text-[var(--badge-ok)]">v1.2.0</span>
+          </div>
+          <div>
+            <div class="font-display font-bold text-sm">Windows</div>
+            <div class="font-mono-code text-[11px] text-[var(--site-muted)] mt-0.5">6 releases · 74,9 Mo</div>
+          </div>
+        </button>
+
+        <!-- iOS / iPhone -->
+        <button onclick="selectOSCategory('ios')" id="os-tab-ios" class="os-tab-card p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] text-left flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between w-full">
+            <i class="fa-brands fa-apple text-lg text-[var(--site-ink)]"></i>
+            <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--badge-info)]/15 text-[var(--badge-info)]">v1.0.0 IPA</span>
+          </div>
+          <div>
+            <div class="font-display font-bold text-sm">iOS / iPadOS</div>
+            <div class="font-mono-code text-[11px] text-[var(--site-muted)] mt-0.5">Sideloadly · IPA</div>
+          </div>
+        </button>
+
+        <!-- macOS -->
+        <button onclick="selectOSCategory('macos')" id="os-tab-macos" class="os-tab-card p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] text-left flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between w-full">
+            <i class="fa-solid fa-laptop text-base text-[var(--site-muted)]"></i>
+            <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--badge-warn)]/15 text-[var(--badge-warn)]">Bientôt</span>
+          </div>
+          <div>
+            <div class="font-display font-bold text-sm">macOS</div>
+            <div class="font-mono-code text-[11px] text-[var(--site-muted)] mt-0.5">Apple Silicon & Intel</div>
+          </div>
+        </button>
+
+        <!-- Linux -->
+        <button onclick="selectOSCategory('linux')" id="os-tab-linux" class="os-tab-card p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] text-left flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between w-full">
+            <i class="fa-brands fa-linux text-lg text-[var(--site-muted)]"></i>
+            <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--badge-warn)]/15 text-[var(--badge-warn)]">Bientôt</span>
+          </div>
+          <div>
+            <div class="font-display font-bold text-sm">Linux</div>
+            <div class="font-mono-code text-[11px] text-[var(--site-muted)] mt-0.5">AppImage · .deb</div>
+          </div>
+        </button>
+
+        <!-- Android -->
+        <button onclick="selectOSCategory('android')" id="os-tab-android" class="os-tab-card col-span-2 sm:col-span-1 p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] text-left flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between w-full">
+            <i class="fa-brands fa-android text-lg text-[var(--site-muted)]"></i>
+            <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--badge-warn)]/15 text-[var(--badge-warn)]">Prévu</span>
+          </div>
+          <div>
+            <div class="font-display font-bold text-sm">Android</div>
+            <div class="font-mono-code text-[11px] text-[var(--site-muted)] mt-0.5">APK & Google Play</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Barre de filtre secondaire (Thèmes techniques + Recherche) -->
+      <div class="hero-stagger pt-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-t border-[var(--site-border)]" style="animation-delay: 2.22s;">
+        <div class="flex flex-wrap items-center gap-2" id="filter-pills">
+          <button data-filter="all" onclick="filterChangelog('all', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono-code font-bold bg-[var(--site-accent)] text-[var(--site-accent-ink)] transition cursor-pointer">
+            Tout
+          </button>
+          <button data-filter="security" onclick="filterChangelog('security', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono-code font-bold bg-[var(--site-surface)] border border-[var(--site-border)] text-[var(--site-muted)] hover:text-[var(--site-ink)] transition cursor-pointer">
+            Sécurité & Patchs
+          </button>
+          <button data-filter="perf" onclick="filterChangelog('perf', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono-code font-bold bg-[var(--site-surface)] border border-[var(--site-border)] text-[var(--site-muted)] hover:text-[var(--site-ink)] transition cursor-pointer">
+            Performance & RAM
+          </button>
+          <button data-filter="ui" onclick="filterChangelog('ui', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono-code font-bold bg-[var(--site-surface)] border border-[var(--site-border)] text-[var(--site-muted)] hover:text-[var(--site-ink)] transition cursor-pointer">
+            Interface & Espace
+          </button>
+          <button data-filter="fix" onclick="filterChangelog('fix', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono-code font-bold bg-[var(--site-surface)] border border-[var(--site-border)] text-[var(--site-muted)] hover:text-[var(--site-ink)] transition cursor-pointer">
+            Correctifs (Fix)
+          </button>
+          <button data-filter="host" onclick="filterChangelog('host', this)" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono-code font-bold bg-[var(--site-surface)] border border-[var(--site-border)] text-[var(--site-muted)] hover:text-[var(--site-ink)] transition cursor-pointer">
+            Azot Host
+          </button>
+        </div>
+
+        <div class="relative flex items-center">
+          <i class="fa-solid fa-magnifying-glass text-xs text-[var(--site-muted)] absolute left-3.5 pointer-events-none"></i>
+          <input id="changelog-search" type="text" placeholder="Rechercher (AES-256, IPA, Sideloadly, RAM...)" oninput="searchChangelog(this.value)" class="w-full md:w-72 pl-9 pr-10 py-2 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] focus:border-[var(--site-border-strong)] outline-none text-xs text-[var(--site-ink)] placeholder-[var(--site-muted)] transition" />
+          <kbd class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-[var(--site-card)] border border-[var(--site-border)] text-[var(--site-muted)] absolute right-2.5 pointer-events-none">/</kbd>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       2. CONTENU DES CHANGELOGS PAR CATÉGORIE D'OS
+       ======================================================================== -->
+  <main id="releases-wrapper" class="relative z-10 py-6 px-4 sm:px-8 max-w-6xl mx-auto">
+
+    <!-- ======================================================================
+         CATÉGORIE 1 : WINDOWS (v1.2.0 → v1.0.0)
+         ====================================================================== -->
+    <div id="os-panel-windows" class="os-panel grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <!-- Colonne Gauche Sticky : Rail de versions Windows -->
+      <aside class="hidden lg:block lg:col-span-3 sticky top-24">
+        <div class="text-[11px] font-mono-code uppercase tracking-widest text-[var(--site-muted)] mb-4">Windows · Versions</div>
+        <div class="timeline-track flex flex-col gap-4">
+          <div id="timeline-fill" class="timeline-fill"></div>
+
+          <a href="#win-v1-2-0" id="nav-win-v1-2-0" class="nav-version-item active flex items-start gap-3.5 group">
+            <span class="nav-version-dot w-4 h-4 rounded-full bg-[var(--site-surface)] border-2 border-[var(--site-border-strong)] mt-0.5 shrink-0 z-10"></span>
+            <div class="nav-version-label transition-transform duration-300">
+              <div class="font-mono-code font-bold text-xs flex items-center gap-2">
+                <span>v1.2.0</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded bg-[var(--badge-ok)]/15 text-[var(--badge-ok)]">ACTUELLE</span>
+              </div>
+              <div class="text-[11px] text-[var(--site-muted)] mt-0.5">Vault · Split · 74,9 Mo</div>
+            </div>
+          </a>
+
+          <a href="#win-v1-1-2" id="nav-win-v1-1-2" class="nav-version-item flex items-start gap-3.5 group">
+            <span class="nav-version-dot w-4 h-4 rounded-full bg-[var(--site-surface)] border-2 border-[var(--site-border-strong)] mt-0.5 shrink-0 z-10"></span>
+            <div class="nav-version-label transition-transform duration-300 text-[var(--site-muted)] group-hover:text-[var(--site-ink)]">
+              <div class="font-mono-code font-bold text-xs flex items-center gap-1.5">
+                <span>v1.1.2</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded bg-[var(--badge-sec)]/15 text-[var(--badge-sec)]">SÉCURITÉ</span>
+              </div>
+              <div class="text-[11px] mt-0.5">Isolation · CSP · Anti-WebRTC</div>
+            </div>
+          </a>
+
+          <a href="#win-v1-1-0" id="nav-win-v1-1-0" class="nav-version-item flex items-start gap-3.5 group">
+            <span class="nav-version-dot w-4 h-4 rounded-full bg-[var(--site-surface)] border-2 border-[var(--site-border-strong)] mt-0.5 shrink-0 z-10"></span>
+            <div class="nav-version-label transition-transform duration-300 text-[var(--site-muted)] group-hover:text-[var(--site-ink)]">
+              <div class="font-mono-code font-bold text-xs">v1.1.0</div>
+              <div class="text-[11px] mt-0.5">Azot Host · .CRX · Thèmes</div>
+            </div>
+          </a>
+
+          <a href="#win-v1-0-3" id="nav-win-v1-0-3" class="nav-version-item flex items-start gap-3.5 group">
+            <span class="nav-version-dot w-4 h-4 rounded-full bg-[var(--site-surface)] border-2 border-[var(--site-border-strong)] mt-0.5 shrink-0 z-10"></span>
+            <div class="nav-version-label transition-transform duration-300 text-[var(--site-muted)] group-hover:text-[var(--site-ink)]">
+              <div class="font-mono-code font-bold text-xs flex items-center gap-1.5">
+                <span>v1.0.3</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded bg-[var(--badge-sec)]/15 text-[var(--badge-sec)]">SÉCURITÉ</span>
+              </div>
+              <div class="text-[11px] mt-0.5">Purge RAM · Anti-Spoofing</div>
+            </div>
+          </a>
+
+          <a href="#win-v1-0-1" id="nav-win-v1-0-1" class="nav-version-item flex items-start gap-3.5 group">
+            <span class="nav-version-dot w-4 h-4 rounded-full bg-[var(--site-surface)] border-2 border-[var(--site-border-strong)] mt-0.5 shrink-0 z-10"></span>
+            <div class="nav-version-label transition-transform duration-300 text-[var(--site-muted)] group-hover:text-[var(--site-ink)]">
+              <div class="font-mono-code font-bold text-xs">v1.0.1</div>
+              <div class="text-[11px] mt-0.5">Patch Stabilité & HiDPI</div>
+            </div>
+          </a>
+
+          <a href="#win-v1-0-0" id="nav-win-v1-0-0" class="nav-version-item flex items-start gap-3.5 group">
+            <span class="nav-version-dot w-4 h-4 rounded-full bg-[var(--site-surface)] border-2 border-[var(--site-border-strong)] mt-0.5 shrink-0 z-10"></span>
+            <div class="nav-version-label transition-transform duration-300 text-[var(--site-muted)] group-hover:text-[var(--site-ink)]">
+              <div class="font-mono-code font-bold text-xs">v1.0.0</div>
+              <div class="text-[11px] mt-0.5">Fondation · Shield · 0 Télémétrie</div>
+            </div>
+          </a>
+        </div>
+
+        <div class="mt-8 p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] space-y-2.5">
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Plateforme</span>
+            <span class="text-[var(--badge-ok)] font-bold">Windows 10/11</span>
+          </div>
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Patchs Sécurité</span>
+            <span class="text-[var(--badge-sec)] font-bold">9 résolus</span>
+          </div>
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Télémétrie</span>
+            <span class="font-bold">0 octet</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Colonne Droite : Cartes de Changelog Windows -->
+      <div class="lg:col-span-9 flex flex-col gap-10">
+        <!-- RELEASE v1.2.0 -->
+        <article id="win-v1-2-0" data-release="win-v1-2-0" class="release-block reveal-release magnetic-card rounded-3xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] p-5 sm:p-9 shadow-2xl">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--site-border)]">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--badge-ok)] text-[#040d09]">Windows · v1.2.0</span>
+                <span class="font-mono-code text-xs text-[var(--site-muted)]">Version majeure actuelle</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight pt-1">
+                Azot Vault, Vue scindée & Hibernation 74,9 Mo
+              </h2>
+            </div>
+
+            <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-mono-code text-xs font-bold flex items-center gap-2 transition">
+              <i class="fa-brands fa-windows"></i>
+              <span>Télécharger v1.2.0</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-[var(--site-muted)]"></i>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 my-6">
+            <div class="p-3 sm:p-3.5 rounded-2xl bg-[var(--site-card)] border border-[var(--site-border)]">
+              <div class="font-mono-code text-base sm:text-xl font-bold text-[var(--badge-ok)]">74,9 Mo</div>
+              <div class="text-[11px] text-[var(--site-muted)] mt-0.5">RAM en hibernation</div>
+            </div>
+            <div class="p-3 sm:p-3.5 rounded-2xl bg-[var(--site-card)] border border-[var(--site-border)]">
+              <div class="font-mono-code text-base sm:text-xl font-bold">AES-256</div>
+              <div class="text-[11px] text-[var(--site-muted)] mt-0.5">Coffre-fort local</div>
+            </div>
+            <div class="p-3 sm:p-3.5 rounded-2xl bg-[var(--site-card)] border border-[var(--site-border)]">
+              <div class="font-mono-code text-base sm:text-xl font-bold">Ctrl+K</div>
+              <div class="text-[11px] text-[var(--site-muted)] mt-0.5">Palette d'actions</div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div data-cat="security" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-sec)]/15 text-[var(--badge-sec)] mt-0.5 shrink-0">SÉCURITÉ</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Azot Vault — Chiffrement AES-256-GCM & Windows Hello</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Stockage local chiffré avec déverrouillage biométrique <strong class="text-[var(--site-ink)]">Windows Hello</strong>, vérification stricte de l'origine avant affichage de la bulle d'auto-remplissage (anti-iframe invisible), purge automatique du presse-papiers après 20 secondes et import CSV hors-ligne.</p>
+              </div>
+            </div>
+
+            <div data-cat="perf" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-info)]/15 text-[var(--badge-info)] mt-0.5 shrink-0">PERF</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Hibernation extrême continue (74,9 Mo RAM)</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Destruction immédiate des processus de rendu en arrière-plan. Réduction de l'empreinte à <strong class="text-[var(--site-ink)]">6 processus</strong> et <strong class="text-[var(--site-ink)]">74,9 Mo</strong> mesurés dans le Gestionnaire des tâches Windows.</p>
+              </div>
+            </div>
+
+            <div data-cat="ui" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--site-accent)]/15 text-[var(--site-ink)] mt-0.5 shrink-0">NOUVEAU</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Vue scindée (Split View) & Tab Tear-Off</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Affichage simultané de deux onglets côte à côte avec séparateur redimensionnable, et détachement d'un onglet vers une nouvelle fenêtre par glisser-déposer.</p>
+              </div>
+            </div>
+
+            <div data-cat="ui" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--site-accent)]/15 text-[var(--site-ink)] mt-0.5 shrink-0">NOUVEAU</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Palette de commandes rapides Ctrl+K, PiP & Contrôle audio</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Navigation clavier instantanée entre onglets, espaces, Vault et réglages ; extraction vidéo Picture-in-Picture et coupure du son par onglet.</p>
+              </div>
+            </div>
+
+            <div data-cat="ui" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-warn)]/15 text-[var(--badge-warn)] mt-0.5 shrink-0">UI</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Barre latérale modulable & Thèmes JSON personnalisés</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Personnalisation de l'ordre des outils du dock, import/export de thèmes au format JSON et graphe RAM temps réel affiné.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- RELEASE v1.1.2 -->
+        <article id="win-v1-1-2" data-release="win-v1-1-2" class="release-block reveal-release magnetic-card rounded-3xl bg-[var(--site-surface)] border border-[var(--badge-sec)]/40 p-5 sm:p-9">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--site-border)]">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--badge-sec)]/20 text-[var(--badge-sec)] border border-[var(--badge-sec)]/40">Windows · v1.1.2</span>
+                <span class="font-mono-code text-xs text-[var(--badge-sec)] font-bold">PATCH DE SÉCURITÉ & DURCISSEMENT</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight pt-1">
+                Isolation des processus, CSP strict & Anti-fuite WebRTC
+              </h2>
+            </div>
+
+            <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-mono-code text-xs font-bold flex items-center gap-2 transition">
+              <i class="fa-solid fa-shield-halved text-[var(--badge-sec)]"></i>
+              <span>Bulletin v1.1.2</span>
+            </a>
+          </div>
+
+          <div class="space-y-3 mt-6">
+            <div data-cat="security" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-sec)]/15 text-[var(--badge-sec)] mt-0.5 shrink-0">SÉCURITÉ</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">[SEC-2026-04] Durcissement Site Isolation & Sandbox des moteurs de rendu</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Séparation stricte par origine des processus de rendu afin d'empêcher tout accès inter-onglets en mémoire.</p>
+              </div>
+            </div>
+
+            <div data-cat="security" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-sec)]/15 text-[var(--badge-sec)] mt-0.5 shrink-0">SÉCURITÉ</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">[SEC-2026-05] Validation du manifeste des extensions .CRX</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Correction d'une faille de validation sur les permissions <code class="font-mono-code text-[11px]">host_permissions</code> lors de l'installation manuelle d'extensions tierces décompressées.</p>
+              </div>
+            </div>
+
+            <div data-cat="security" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-sec)]/15 text-[var(--badge-sec)] mt-0.5 shrink-0">PRIVÉ</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">[SEC-2026-06] Blocage natif des fuites d'IP locale via WebRTC</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Restriction des candidats ICE WebRTC aux interfaces publiques autorisées derrière un VPN.</p>
+              </div>
+            </div>
+
+            <div data-cat="fix" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-warn)]/15 text-[var(--badge-warn)] mt-0.5 shrink-0">FIX</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Fermeture propre des tunnels Azot Host à l'extinction</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Correction d'un problème où un processus enfant du tunnel HTTPS pouvait rester actif après la fermeture brutale de la fenêtre principale.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- RELEASE v1.1.0 -->
+        <article id="win-v1-1-0" data-release="win-v1-1-0" class="release-block reveal-release magnetic-card rounded-3xl bg-[var(--site-surface)] border border-[var(--site-border)] p-5 sm:p-9">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--site-border)]">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--site-card)] border border-[var(--site-border-strong)]">Windows · v1.1.0</span>
+                <span class="font-mono-code text-xs text-[var(--site-muted)]">Mise à jour fonctionnelle</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight pt-1">
+                Azot Host HTTPS, Extensions .CRX & Espaces
+              </h2>
+            </div>
+
+            <a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-mono-code text-xs font-bold flex items-center gap-2 transition">
+              <i class="fa-brands fa-github"></i>
+              <span>Archive v1.1.0</span>
+            </a>
+          </div>
+
+          <div class="space-y-3 mt-6">
+            <div data-cat="host" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-ok)]/15 text-[var(--badge-ok)] mt-0.5 shrink-0">HOST</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Azot Host — Hébergement local & tunnel HTTPS en un clic</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Sélectionnez un dossier local et exposez-le instantanément sur une URL publique HTTPS sécurisée TLS sans ligne de commande.</p>
+              </div>
+            </div>
+
+            <div data-cat="ui" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--site-accent)]/15 text-[var(--site-ink)] mt-0.5 shrink-0">NOUVEAU</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Support natif des extensions Chrome (.CRX) & Workspaces</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Installation directe d'extensions Chromium et séparation des contextes (<strong class="text-[var(--site-ink)]">Perso, Travail, Projet</strong>).</p>
+              </div>
+            </div>
+
+            <div data-cat="perf" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-info)]/15 text-[var(--badge-info)] mt-0.5 shrink-0">PERF</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Moniteur RAM intégré & 6 thèmes + constellation</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Courbe de consommation mémoire en temps réel dans la barre latérale et palettes Obsidian, Paper, Cobalt, Rose, Emerald et Amber.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- RELEASE v1.0.3 -->
+        <article id="win-v1-0-3" data-release="win-v1-0-3" class="release-block reveal-release magnetic-card rounded-3xl bg-[var(--site-surface)] border border-[var(--badge-sec)]/40 p-5 sm:p-9">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--site-border)]">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--badge-sec)]/20 text-[var(--badge-sec)] border border-[var(--badge-sec)]/40">Windows · v1.0.3</span>
+                <span class="font-mono-code text-xs text-[var(--badge-sec)] font-bold">PATCH DE SÉCURITÉ CRITIQUE</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight pt-1">
+                Verrouillage de la session privée RAM & Anti-Spoofing URL
+              </h2>
+            </div>
+          </div>
+
+          <div class="space-y-3 mt-6">
+            <div data-cat="security" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-sec)]/15 text-[var(--badge-sec)] mt-0.5 shrink-0">SÉCURITÉ</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">[SEC-2026-01 à 03] Purge RAM privée, protection IDN Punycode & blocage exécutables</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Écrasement mémoire immédiat des onglets privés (anti-pagefile), affichage <code class="font-mono-code text-[11px]">xn--</code> sur les domaines homographes Unicode et blocage des téléchargements non sollicités (<code class="font-mono-code text-[11px]">.exe, .msi, .bat, .ps1</code>).</p>
+              </div>
+            </div>
+
+            <div data-cat="fix" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-warn)]/15 text-[var(--badge-warn)] mt-0.5 shrink-0">FIX</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Correction d'une fuite mémoire sur les flux vidéo longs</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Libération correcte des tampons GPU après la lecture prolongée de flux vidéo haute définition.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- RELEASE v1.0.1 & v1.0.0 -->
+        <article id="win-v1-0-1" data-release="win-v1-0-1" class="release-block reveal-release magnetic-card rounded-3xl bg-[var(--site-surface)] border border-[var(--site-border)] p-5 sm:p-9">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--site-border)]">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--site-card)] border border-[var(--site-border-strong)]">Windows · v1.0.1</span>
+                <span class="font-mono-code text-xs text-[var(--site-muted)]">Patch de stabilité</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight pt-1">
+                Démarrage à froid accéléré (-35 %) & Rendu HiDPI
+              </h2>
+            </div>
+          </div>
+
+          <div class="space-y-3 mt-6">
+            <div data-cat="perf" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-info)]/15 text-[var(--badge-info)] mt-0.5 shrink-0">PERF</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Chargement différé des filtres secondaires & netteté 125 % / 150 %</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Ouverture instantanée de la fenêtre principale et ajustement du canvas sur écrans QHD/4K Windows 11.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article id="win-v1-0-0" data-release="win-v1-0-0" class="release-block reveal-release magnetic-card rounded-3xl bg-[var(--site-surface)] border border-[var(--site-border)] p-5 sm:p-9">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--site-border)]">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--site-card)] border border-[var(--site-border-strong)]">Windows · v1.0.0</span>
+                <span class="font-mono-code text-xs text-[var(--site-muted)]">Version initiale</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight pt-1">
+                Première version publique d'Azot Browser
+              </h2>
+            </div>
+          </div>
+
+          <div class="space-y-3 mt-6">
+            <div data-cat="ui" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-ok)]/15 text-[var(--badge-ok)] mt-0.5 shrink-0">CORE</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Architecture verticale, Azot Shield natif & 0 télémétrie</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Conçu en France. Navigation privée 100 % en RAM sans écriture disque et bloqueur réseau embarqué.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         CATÉGORIE 2 : iOS / iPadOS (AzotBrowser-1.0.0-iOS.ipa + Sideloadly)
+         ====================================================================== -->
+    <div id="os-panel-ios" class="os-panel hidden grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <aside class="hidden lg:block lg:col-span-3 sticky top-24">
+        <div class="text-[11px] font-mono-code uppercase tracking-widest text-[var(--site-muted)] mb-4">iOS / iPadOS · Versions</div>
+        <div class="timeline-track flex flex-col gap-4">
+          <div class="timeline-fill" style="height: 100%;"></div>
+          <a href="#ios-v1-0-0" class="nav-version-item active flex items-start gap-3.5">
+            <span class="nav-version-dot w-4 h-4 rounded-full bg-[var(--site-surface)] border-2 border-[var(--site-border-strong)] mt-0.5 shrink-0 z-10"></span>
+            <div class="nav-version-label">
+              <div class="font-mono-code font-bold text-xs flex items-center gap-2">
+                <span>v1.0.0-iOS</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded bg-[var(--badge-info)]/15 text-[var(--badge-info)]">IPA</span>
+              </div>
+              <div class="text-[11px] text-[var(--site-muted)] mt-0.5">Sideloadly · Face ID · Ambient</div>
+            </div>
+          </a>
+        </div>
+
+        <div class="mt-8 p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] space-y-2.5">
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Format</span>
+            <span class="text-[var(--badge-info)] font-bold">.ipa signé</span>
+          </div>
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Installation</span>
+            <span class="font-bold">Sideloadly</span>
+          </div>
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Télémétrie</span>
+            <span class="font-bold">0 octet</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-9 flex flex-col gap-10">
+        <article id="ios-v1-0-0" class="release-block reveal-release magnetic-card rounded-3xl bg-[var(--site-surface)] border border-[var(--badge-info)]/50 p-5 sm:p-9 shadow-2xl">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--site-border)]">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--badge-info)] text-[#050a17]">iOS · v1.0.0-iOS</span>
+                <span class="font-mono-code text-xs text-[var(--badge-info)] font-bold"></span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight pt-1">
+                Azot Mobile iOS — « Le web sans le bruit. »
+              </h2>
+            </div>
+
+            <a href="../AzotBrowser-1.0.0-iOS.ipa" download="AzotBrowser-1.0.0-iOS.ipa" class="px-4 py-2.5 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-mono-code text-xs font-bold flex items-center gap-2 shadow-lg transition hover:-translate-y-0.5 active:scale-95">
+              <i class="fa-brands fa-apple"></i>
+              <span>Télécharger .IPA</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 my-6">
+            <div class="p-3 sm:p-3.5 rounded-2xl bg-[var(--site-card)] border border-[var(--site-border)]">
+              <div class="font-mono-code text-base sm:text-xl font-bold text-[var(--badge-info)]">iOS 16+</div>
+              <div class="text-[11px] text-[var(--site-muted)] mt-0.5">iPhone & iPad</div>
+            </div>
+            <div class="p-3 sm:p-3.5 rounded-2xl bg-[var(--site-card)] border border-[var(--site-border)]">
+              <div class="font-mono-code text-base sm:text-xl font-bold">Face ID</div>
+              <div class="text-[11px] text-[var(--site-muted)] mt-0.5">Azot Vault Mobile</div>
+            </div>
+            <div class="p-3 sm:p-3.5 rounded-2xl bg-[var(--site-card)] border border-[var(--site-border)]">
+              <div class="font-mono-code text-base sm:text-xl font-bold text-[var(--badge-ok)]">Sideloadly</div>
+              <div class="text-[11px] text-[var(--site-muted)] mt-0.5">Installation directe</div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div data-cat="ui" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--site-accent)]/15 text-[var(--site-ink)] mt-0.5 shrink-0">NOUVEAU</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Interface tactile basse ergonomique & Dock « ⌘ Actions »</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Barre d'adresse HTTPS en bas d'écran accessible à une main, sélecteur rapide d'espaces (<strong class="text-[var(--site-ink)]">Perso</strong>), carrousel multi-moteurs (<strong class="text-[var(--site-ink)]">DuckDuckGo, Google, Brave Search, Qwant, Startpage</strong>) et menu rapide <code class="font-mono-code text-[11px]">⌘ Actions</code>.</p>
+              </div>
+            </div>
+
+            <div data-cat="ui" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-ok)]/15 text-[var(--badge-ok)] mt-0.5 shrink-0">AUDIO</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Lecteur intégré « Ambient Synth Azot » & Thèmes instantanés</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Nappe sonore générative directement contrôlable depuis l'écran d'accueil, toile de constellation réactive et bascule en un toucher entre <strong class="text-[var(--site-ink)]">Obsidian, Paper et Cobalt</strong>.</p>
+              </div>
+            </div>
+
+            <div data-cat="security" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-sec)]/15 text-[var(--badge-sec)] mt-0.5 shrink-0">SÉCURITÉ</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Azot Vault Mobile (Face ID) & Azot Shield intégré</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Accès rapide au trousseau chiffré depuis l'icône clé du dock inférieur et filtrage natif des traqueurs publicitaires sur iOS.</p>
+              </div>
+            </div>
+
+            <div data-cat="perf" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-info)]/15 text-[var(--badge-info)] mt-0.5 shrink-0">INSTALL</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Distribution IPA directe (<code class="font-mono-code text-[11px]">/AzotBrowser-1.0.0-iOS.ipa</code>)</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Compatible avec <strong class="text-[var(--site-ink)]">Sideloadly</strong> sur Windows et macOS (sans jailbreak). Suivez le guide pas-à-pas sur la page d'accueil.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         CATÉGORIE 3 : macOS (Feuille de route & statut)
+         ====================================================================== -->
+    <div id="os-panel-macos" class="os-panel hidden grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <aside class="hidden lg:block lg:col-span-3 sticky top-24">
+        <div class="text-[11px] font-mono-code uppercase tracking-widest text-[var(--site-muted)] mb-4">macOS · Statut</div>
+        <div class="p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] space-y-2.5">
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Statut</span>
+            <span class="text-[var(--badge-warn)] font-bold">Non publié</span>
+          </div>
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Architectures</span>
+            <span class="font-bold">arm64 / x64</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-9 flex flex-col gap-8">
+        <article class="release-block reveal-release magnetic-card rounded-3xl bg-[var(--site-surface)] border border-[var(--badge-warn)]/40 p-5 sm:p-9">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--site-border)]">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--badge-warn)]/20 text-[var(--badge-warn)] border border-[var(--badge-warn)]/40">macOS · En développement</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight pt-1">
+                Version macOS native (Apple Silicon & Intel)
+              </h2>
+            </div>
+            <a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-mono-code text-xs font-bold flex items-center gap-2 transition">
+              <i class="fa-brands fa-github"></i>
+              <span>Suivre sur GitHub</span>
+            </a>
+          </div>
+
+          <div class="space-y-3 mt-6">
+            <div data-cat="ui" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-warn)]/15 text-[var(--badge-warn)] mt-0.5 shrink-0">ROADMAP</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Pas encore de binaire .dmg officiel publié</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Azot Browser n'est pas encore disponible en application native macOS. L'intégration Touch ID pour <strong class="text-[var(--site-ink)]">Azot Vault</strong>, le moteur d'hibernation mémoire et le paquet universel <code class="font-mono-code text-[11px]">.dmg</code> sont planifiés.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         CATÉGORIE 4 : LINUX (Feuille de route & statut)
+         ====================================================================== -->
+    <div id="os-panel-linux" class="os-panel hidden grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <aside class="hidden lg:block lg:col-span-3 sticky top-24">
+        <div class="text-[11px] font-mono-code uppercase tracking-widest text-[var(--site-muted)] mb-4">Linux · Statut</div>
+        <div class="p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] space-y-2.5">
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Statut</span>
+            <span class="text-[var(--badge-warn)] font-bold">Non publié</span>
+          </div>
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Formats prévus</span>
+            <span class="font-bold">AppImage / .deb</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-9 flex flex-col gap-8">
+        <article class="release-block reveal-release magnetic-card rounded-3xl bg-[var(--site-surface)] border border-[var(--badge-warn)]/40 p-5 sm:p-9">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--site-border)]">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--badge-warn)]/20 text-[var(--badge-warn)] border border-[var(--badge-warn)]/40">Linux · En préparation</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight pt-1">
+                Paquets Linux (AppImage, .deb & Wayland)
+              </h2>
+            </div>
+            <a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-mono-code text-xs font-bold flex items-center gap-2 transition">
+              <i class="fa-brands fa-github"></i>
+              <span>Dépôt GitHub</span>
+            </a>
+          </div>
+
+          <div class="space-y-3 mt-6">
+            <div data-cat="perf" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-warn)]/15 text-[var(--badge-warn)] mt-0.5 shrink-0">ROADMAP</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Aucun binaire Linux officiel disponible pour le moment</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">Le support natif Wayland / X11, le déverrouillage trousseau <code class="font-mono-code text-[11px]">libsecret</code> pour <strong class="text-[var(--site-ink)]">Azot Vault</strong> et les paquets <code class="font-mono-code text-[11px]">.AppImage</code> / <code class="font-mono-code text-[11px]">.deb</code> sont prévus dans les prochaines versions.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         CATÉGORIE 5 : ANDROID (Feuille de route & statut)
+         ====================================================================== -->
+    <div id="os-panel-android" class="os-panel hidden grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <aside class="hidden lg:block lg:col-span-3 sticky top-24">
+        <div class="text-[11px] font-mono-code uppercase tracking-widest text-[var(--site-muted)] mb-4">Android · Statut</div>
+        <div class="p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] space-y-2.5">
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Statut</span>
+            <span class="text-[var(--badge-warn)] font-bold">Non publié</span>
+          </div>
+          <div class="flex items-center justify-between font-mono-code text-xs">
+            <span class="text-[var(--site-muted)]">Mobile actuel</span>
+            <span class="text-[var(--badge-info)] font-bold">iOS (.ipa)</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-9 flex flex-col gap-8">
+        <article class="release-block reveal-release magnetic-card rounded-3xl bg-[var(--site-surface)] border border-[var(--badge-warn)]/40 p-5 sm:p-9">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--site-border)]">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--badge-warn)]/20 text-[var(--badge-warn)] border border-[var(--badge-warn)]/40">Android · Prévu</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight pt-1">
+                Azot Browser pour Android (APK)
+              </h2>
+            </div>
+            <a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-mono-code text-xs font-bold flex items-center gap-2 transition">
+              <i class="fa-brands fa-github"></i>
+              <span>Suivre sur GitHub</span>
+            </a>
+          </div>
+
+          <div class="space-y-3 mt-6">
+            <div data-cat="ui" class="change-item p-4 rounded-2xl bg-[var(--site-card)]/70 border border-[var(--site-border)] flex items-start gap-3.5">
+              <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--badge-warn)]/15 text-[var(--badge-warn)] mt-0.5 shrink-0">ROADMAP</span>
+              <div>
+                <h3 class="font-display font-bold text-sm">Pas encore disponible sur Android</h3>
+                <p class="text-xs text-[var(--site-muted)] mt-1 leading-relaxed">L'édition mobile actuelle est uniquement packagée pour iOS (<code class="font-mono-code text-[11px]">AzotBrowser-1.0.0-iOS.ipa</code>). Une version Android reprenant l'interface tactile basse et Azot Shield est planifiée.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Message vide si aucun résultat de recherche -->
+    <div id="empty-search-state" class="hidden p-10 rounded-3xl bg-[var(--site-surface)] border border-[var(--site-border)] text-center space-y-3 mt-6">
+      <div class="font-display font-bold text-lg">Aucune modification trouvée dans cette catégorie OS</div>
+      <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-xs cursor-pointer">
+        Réinitialiser les filtres
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ========================================================================
+       3. FINALE CHORÉGRAPHIÉE AU SCROLL (STYLE ANTHROPIC)
+       ======================================================================== -->
+  <section id="anthropic-finale" class="relative z-10">
+    <div class="finale-sticky px-5">
+      <div class="finale-halo" id="finale-halo"></div>
+
+      <div class="relative z-10 flex flex-col items-center gap-6">
+        <svg id="finale-svg" width="124" height="124" viewBox="0 0 100 100" fill="none">
+          <circle id="finale-ring" class="finale-ring-path" cx="50" cy="50" r="38" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+          <line id="finale-axis" class="finale-axis-path" x1="32" y1="60" x2="68" y2="40" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+          <circle id="finale-n1" class="finale-node" cx="32" cy="60" r="8.5" fill="currentColor"/>
+          <circle id="finale-n2" class="finale-node" cx="68" cy="40" r="8.5" fill="currentColor"/>
+        </svg>
+
+        <div class="flex items-center justify-center gap-3 sm:gap-5 font-display text-4xl sm:text-6xl font-bold tracking-tight">
+          <span id="finale-w-left">Toujours</span>
+          <span id="finale-w-right">plus sûr.</span>
+        </div>
+
+        <div id="finale-cta-box" class="flex flex-col sm:flex-row items-center gap-3 pt-4 opacity-0 transition-opacity duration-300">
+          <div id="finale-os-cta"></div>
+          <a href="../index.html" class="px-6 py-3.5 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] font-display font-bold text-sm hover:border-[var(--site-border-strong)] transition">
+            Retour à l'accueil
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* ==========================================================================
+       0A. DÉTECTION OS & NAVIGATION PAR CATÉGORIE DE PLATEFORME
+       ========================================================================== */
+    const OS_CONFIG = {
+      windows: {
+        label: 'Windows',
+        pill: 'Windows détecté · 6 releases (v1.0.0 → v1.2.0)',
+        headerBtn: `<a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="px-3.5 sm:px-4 py-2 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-xs tracking-wide transition hover:opacity-90 active:scale-95">Windows v1.2.0</a>`,
+        finaleBtn: `<a href="https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="px-7 py-3.5 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-sm flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95"><i class="fa-brands fa-windows text-base"></i><span>Télécharger Azot v1.2.0</span></a>`
+      },
+      ios: {
+        label: 'iOS / iPadOS',
+        pill: 'iOS détecté',
+        headerBtn: `<a href="../AzotBrowser-1.0.0-iOS.ipa" download="AzotBrowser-1.0.0-iOS.ipa" class="px-3.5 sm:px-4 py-2 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-xs tracking-wide transition hover:opacity-90 active:scale-95">IPA iOS</a>`,
+        finaleBtn: `<a href="../AzotBrowser-1.0.0-iOS.ipa" download="AzotBrowser-1.0.0-iOS.ipa" class="px-7 py-3.5 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-sm flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95"><i class="fa-brands fa-apple text-base"></i><span>Télécharger IPA iOS</span></a>`
+      },
+      macos: {
+        label: 'macOS',
+        pill: 'macOS · Bientôt disponible (Feuille de route)',
+        headerBtn: `<a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="px-3.5 sm:px-4 py-2 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-xs font-bold text-[var(--site-muted)] hover:text-[var(--site-ink)] transition">GitHub</a>`,
+        finaleBtn: `<a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="px-7 py-3.5 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-sm flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95"><i class="fa-brands fa-github text-base"></i><span>Suivre Azot sur GitHub</span></a>`
+      },
+      linux: {
+        label: 'Linux',
+        pill: 'Linux · Paquets AppImage / .deb prévus',
+        headerBtn: `<a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="px-3.5 sm:px-4 py-2 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-xs font-bold text-[var(--site-muted)] hover:text-[var(--site-ink)] transition">GitHub</a>`,
+        finaleBtn: `<a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="px-7 py-3.5 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-sm flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95"><i class="fa-brands fa-github text-base"></i><span>Suivre Azot sur GitHub</span></a>`
+      },
+      android: {
+        label: 'Android',
+        pill: 'Android · Version APK prévue sur la feuille de route',
+        headerBtn: `<a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="px-3.5 sm:px-4 py-2 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-xs font-bold text-[var(--site-muted)] hover:text-[var(--site-ink)] transition">GitHub</a>`,
+        finaleBtn: `<a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" class="px-7 py-3.5 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-sm flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95"><i class="fa-brands fa-github text-base"></i><span>Suivre Azot sur GitHub</span></a>`
+      }
+    };
+
+    let currentOS = 'windows';
+
+    function detectClientOS() {
+      const ua = navigator.userAgent || '';
+      const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      const maxTouch = navigator.maxTouchPoints || 0;
+
+      if (/iPhone|iPod/i.test(ua) || (/Mac/i.test(platform) && maxTouch > 1) || (/iPad/i.test(ua) && maxTouch > 1)) {
+        return 'ios';
+      }
+      if (/Android/i.test(ua)) return 'android';
+      if (/Win/i.test(platform) || /Windows/i.test(ua)) return 'windows';
+      if (/Mac/i.test(platform) || /Macintosh|Mac OS X/i.test(ua)) return 'macos';
+      if (/Linux|X11/i.test(ua)) return 'linux';
+      return 'windows';
+    }
+
+    function selectOSCategory(osKey) {
+      if (!OS_CONFIG[osKey]) osKey = 'windows';
+      currentOS = osKey;
+
+      // Onglets OS actifs
+      Object.keys(OS_CONFIG).forEach(k => {
+        const tab = document.getElementById('os-tab-' + k);
+        if (tab) tab.classList.toggle('active', k === osKey);
+
+        const panel = document.getElementById('os-panel-' + k);
+        if (panel) {
+          if (k === osKey) {
+            panel.classList.remove('hidden');
+            panel.classList.add('grid');
+          } else {
+            panel.classList.add('hidden');
+            panel.classList.remove('grid');
+          }
+        }
+      });
+
+      const cfg = OS_CONFIG[osKey];
+      const pill = document.getElementById('hero-detected-os-pill');
+      const headerCta = document.getElementById('header-os-cta');
+      const finaleCta = document.getElementById('finale-os-cta');
+      if (pill) pill.textContent = cfg.pill;
+      if (headerCta) headerCta.innerHTML = cfg.headerBtn;
+      if (finaleCta) finaleCta.innerHTML = cfg.finaleBtn;
+
+      // Déclenche les animations d'apparition du panneau sélectionné
+      const activePanel = document.getElementById('os-panel-' + osKey);
+      if (activePanel) {
+        activePanel.querySelectorAll('.reveal-release').forEach(el => el.classList.add('is-visible'));
+      }
+
+      applyChangelogFilters();
+      updateScrollChoreography();
+    }
+
+    /* ==========================================================================
+       0B. MOTEUR AUDIO AMBIANT GÉNÉRATIF (WEB AUDIO API)
+       ========================================================================== */
+    let audioCtx = null;
+    let masterGain = null;
+    let ambientTimer = null;
+    let isAmbientPlaying = false;
+
+    function startAmbientEngine() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(460, audioCtx.currentTime);
+
+        filter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        const baseFreqs = [65.41, 130.81, 196.00, 233.08, 293.66];
+        baseFreqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+          osc.detune.setValueAtTime((idx - 2) * 4, audioCtx.currentTime);
+          oscGain.gain.setValueAtTime(0.055 / (idx + 1), audioCtx.currentTime);
+
+          osc.connect(oscGain);
+          oscGain.connect(filter);
+          osc.start();
+        });
+
+        const notes = [392.00, 466.16, 523.25, 587.33, 698.46, 783.99];
+        ambientTimer = setInterval(() => {
+          if (!isAmbientPlaying || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          const bell = audioCtx.createOscillator();
+          const bellGain = audioCtx.createGain();
+          bell.type = 'sine';
+          bell.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], now);
+          bellGain.gain.setValueAtTime(0.0001, now);
+          bellGain.gain.exponentialRampToValueAtTime(0.022, now + 0.6);
+          bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+          bell.connect(bellGain);
+          bellGain.connect(masterGain);
+          bell.start(now);
+          bell.stop(now + 3.5);
+        }, 3200);
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      masterGain.gain.exponentialRampToValueAtTime(0.32, audioCtx.currentTime + 1.2);
+      isAmbientPlaying = true;
+      updateAmbientUI(true);
+    }
+
+    function stopAmbientEngine() {
+      if (audioCtx && masterGain) {
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+      }
+      isAmbientPlaying = false;
+      updateAmbientUI(false);
+    }
+
+    function toggleAmbientMusic() {
+      if (isAmbientPlaying) {
+        stopAmbientEngine();
+      } else {
+        startAmbientEngine();
+      }
+    }
+
+    function updateAmbientUI(playing) {
+      const btn = document.getElementById('ambient-audio-btn');
+      const label = document.getElementById('ambient-audio-label');
+      if (btn) btn.classList.toggle('audio-playing', playing);
+      if (label) {
+        label.textContent = playing ? 'Ambiance : On' : 'Ambiance : Off';
+        label.style.color = playing ? 'var(--badge-ok)' : 'var(--site-muted)';
+      }
+    }
+
+    let autoStartedAudio = false;
+    function unlockAudioOnFirstGesture() {
+      if (autoStartedAudio) return;
+      autoStartedAudio = true;
+      startAmbientEngine();
+      window.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
+      window.removeEventListener('keydown', unlockAudioOnFirstGesture);
+    }
+    window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true });
+    window.addEventListener('keydown', unlockAudioOnFirstGesture, { once: true });
+
+    setTimeout(() => {
+      const intro = document.getElementById('anthropic-intro');
+      if (intro) intro.remove();
+    }, 2600);
+
+    /* ==========================================================================
+       1. CONSTELLATION GLOBALE SUBTILE RÉACTIVE AU CURSEUR
+       ========================================================================== */
+    let globalNodes = [];
+    const globalMouse = { x: -999, y: -999 };
+    let scrollVel = 0;
+    let lastSY = window.scrollY;
+
+    function initConstellation() {
+      const c = document.getElementById('global-constellation');
+      if (!c) return;
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const count = Math.min(45, Math.floor((c.width * c.height) / 34000));
+      globalNodes = Array.from({ length: count }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: (Math.random() - 0.5) * 0.22
+      }));
+    }
+
+    function loopConstellation() {
+      const c = document.getElementById('global-constellation');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const rgb = getComputedStyle(document.documentElement).getPropertyValue('--mesh-rgb').trim() || '255, 255, 255';
+      scrollVel *= 0.9;
+
+      for (let i = 0; i < globalNodes.length; i++) {
+        const n = globalNodes[i];
+        n.x += n.vx;
+        n.y += n.vy - scrollVel * 0.14;
+        if (n.x < 0) n.x = c.width;
+        if (n.x > c.width) n.x = 0;
+        if (n.y < 0) n.y = c.height;
+        if (n.y > c.height) n.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1.2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb}, 0.25)`;
+        ctx.fill();
+
+        for (let j = i + 1; j < globalNodes.length; j++) {
+          const m = globalNodes[j];
+          const d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 135) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / 135) * 0.11})`;
+            ctx.stroke();
+          }
+        }
+
+        const md = Math.hypot(n.x - globalMouse.x, n.y - globalMouse.y);
+        if (md < 160) {
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(globalMouse.x, globalMouse.y);
+          ctx.strokeStyle = `rgba(${rgb}, ${(1 - md / 160) * 0.28})`;
+          ctx.stroke();
+        }
+      }
+      requestAnimationFrame(loopConstellation);
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      globalMouse.x = e.clientX;
+      globalMouse.y = e.clientY;
+    }, { passive: true });
+
+    /* ==========================================================================
+       2. THÈME & CARTES MAGNÉTIQUES
+       ========================================================================== */
+    function setTheme(name) {
+      document.documentElement.setAttribute('data-theme', name);
+    }
+
+    document.querySelectorAll('.magnetic-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--cx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--cy', `${e.clientY - r.top}px`);
+      });
+    });
+
+    /* ==========================================================================
+       3. FILTRES PAR CATÉGORIE & RECHERCHE INSTANTANÉE (RACCOURCI /)
+       ========================================================================== */
+    let activeCategory = 'all';
+    let activeQuery = '';
+
+    function filterChangelog(cat, btnEl) {
+      activeCategory = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.className = 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono-code font-bold bg-[var(--site-surface)] border border-[var(--site-border)] text-[var(--site-muted)] hover:text-[var(--site-ink)] transition cursor-pointer';
+      });
+      if (btnEl) {
+        btnEl.className = 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono-code font-bold bg-[var(--site-accent)] text-[var(--site-accent-ink)] transition cursor-pointer';
+      }
+      applyChangelogFilters();
+    }
+
+    function searchChangelog(q) {
+      activeQuery = q.trim().toLowerCase();
+      applyChangelogFilters();
+    }
+
+    function resetFilters() {
+      activeCategory = 'all';
+      activeQuery = '';
+      document.getElementById('changelog-search').value = '';
+      filterChangelog('all', document.querySelector('[data-filter="all"]'));
+    }
+
+    function applyChangelogFilters() {
+      const activePanel = document.getElementById('os-panel-' + currentOS);
+      if (!activePanel) return;
+
+      let totalVisibleBlocks = 0;
+
+      activePanel.querySelectorAll('.release-block').forEach(block => {
+        let visibleItems = 0;
+        block.querySelectorAll('.change-item').forEach(item => {
+          const catMatch = activeCategory === 'all' || item.dataset.cat === activeCategory;
+          const textMatch = !activeQuery || item.textContent.toLowerCase().includes(activeQuery);
+          if (catMatch && textMatch) {
+            item.classList.remove('hidden');
+            visibleItems++;
+          } else {
+            item.classList.add('hidden');
+          }
+        });
+
+        if (visibleItems > 0) {
+          block.classList.remove('hidden');
+          totalVisibleBlocks++;
+        } else {
+          block.classList.add('hidden');
+        }
+      });
+
+      const emptyEl = document.getElementById('empty-search-state');
+      if (emptyEl) emptyEl.classList.toggle('hidden', totalVisibleBlocks > 0);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        document.getElementById('changelog-search')?.focus();
+      }
+    });
+
+    /* ==========================================================================
+       4. REVEAL AU SCROLL, RAIL STICKY SYNCHRONISÉ & FINALE ANTHROPIC
+       ========================================================================== */
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('is-visible');
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.reveal-release').forEach(el => revealObs.observe(el));
+
+    function updateScrollChoreography() {
+      const sy = window.scrollY;
+      scrollVel = sy - lastSY;
+      lastSY = sy;
+
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const bar = document.getElementById('scroll-progress-bar');
+      if (bar && docH > 0) {
+        bar.style.width = `${Math.min(100, Math.max(0, (sy / docH) * 100)).toFixed(2)}%`;
+      }
+
+      const hero = document.getElementById('hero-parallax');
+      if (hero && window.innerWidth >= 1024 && sy < 480) {
+        hero.style.transform = `translateY(${(sy * 0.1).toFixed(1)}px)`;
+        hero.style.opacity = Math.max(0.25, 1 - sy / 540).toFixed(2);
+      } else if (hero) {
+        hero.style.transform = '';
+        hero.style.opacity = '1';
+      }
+
+      if (currentOS === 'windows') {
+        const winPanel = document.getElementById('os-panel-windows');
+        const fill = document.getElementById('timeline-fill');
+        if (winPanel && fill) {
+          const wRect = winPanel.getBoundingClientRect();
+          const progress = Math.max(0, Math.min(1, (-wRect.top + 220) / Math.max(1, winPanel.offsetHeight - 280)));
+          fill.style.height = `${(progress * 94).toFixed(1)}%`;
+        }
+
+        const ids = ['win-v1-2-0', 'win-v1-1-2', 'win-v1-1-0', 'win-v1-0-3', 'win-v1-0-1', 'win-v1-0-0'];
+        let activeId = ids[0];
+        ids.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            const top = el.getBoundingClientRect().top;
+            if (top <= window.innerHeight * 0.42) activeId = id;
+          }
+        });
+        ids.forEach(id => {
+          const navItem = document.getElementById('nav-' + id);
+          if (navItem) navItem.classList.toggle('active', id === activeId);
+        });
+      }
+
+      const section = document.getElementById('anthropic-finale');
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      const scrollable = section.offsetHeight - window.innerHeight;
+      if (scrollable <= 0) return;
+
+      const p = Math.max(0, Math.min(1, -rect.top / scrollable));
+
+      const ringP = Math.min(1, p / 0.55);
+      const ring = document.getElementById('finale-ring');
+      if (ring) {
+        ring.style.strokeDashoffset = (290 * (1 - ringP)).toFixed(1);
+        ring.style.transform = `rotate(${(-110 + ringP * 110).toFixed(1)}deg)`;
+      }
+
+      const axisP = Math.max(0, Math.min(1, (p - 0.25) / 0.4));
+      const axis = document.getElementById('finale-axis');
+      if (axis) axis.style.strokeDashoffset = (56 * (1 - axisP)).toFixed(1);
+
+      const nodeP = Math.max(0, Math.min(1, (p - 0.45) / 0.3));
+      const n1 = document.getElementById('finale-n1');
+      const n2 = document.getElementById('finale-n2');
+      if (n1) n1.style.transform = `scale(${nodeP.toFixed(2)})`;
+      if (n2) n2.style.transform = `scale(${Math.max(0, Math.min(1, (p - 0.52) / 0.28)).toFixed(2)})`;
+
+      const textP = Math.max(0, Math.min(1, (p - 0.4) / 0.45));
+      const wL = document.getElementById('finale-w-left');
+      const wR = document.getElementById('finale-w-right');
+      if (wL) {
+        wL.style.transform = `translateX(${(-75 * (1 - textP)).toFixed(1)}px)`;
+        wL.style.opacity = textP.toFixed(2);
+      }
+      if (wR) {
+        wR.style.transform = `translateX(${(75 * (1 - textP)).toFixed(1)}px)`;
+        wR.style.opacity = textP.toFixed(2);
+      }
+
+      const halo = document.getElementById('finale-halo');
+      if (halo) {
+        halo.style.transform = `scale(${(0.5 + p * 0.8).toFixed(2)})`;
+        halo.style.opacity = (0.15 + p * 0.85).toFixed(2);
+      }
+
+      const cta = document.getElementById('finale-cta-box');
+      if (cta) {
+        cta.style.opacity = p > 0.76 ? '1' : '0';
+        cta.style.pointerEvents = p > 0.76 ? 'auto' : 'none';
+      }
+    }
+
+    window.addEventListener('scroll', updateScrollChoreography, { passive: true });
+    window.addEventListener('resize', () => {
+      initConstellation();
+      updateScrollChoreography();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const detected = detectClientOS();
+      selectOSCategory(detected);
+      initConstellation();
+      loopConstellation();
+      updateScrollChoreography();
+    });
+  </script>
+</body>
+</html>

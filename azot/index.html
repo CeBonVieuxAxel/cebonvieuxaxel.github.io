@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Azot Browser v1.2 — Moins de RAM. Plus de contrôle.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" type="image/png" href="./azot-logo.png" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THÈMES SYNCHRONISÉS (SITE + PREVIEW DESKTOP + PREVIEW MOBILE)
+       ========================================================================== */
+    :root, [data-theme="obsidian"] {
+      --site-bg: #050507;
+      --site-surface: #0b0b0f;
+      --site-card: #111116;
+      --site-border: #20202a;
+      --site-border-strong: #3c3c4e;
+      --site-ink: #fafafa;
+      --site-muted: #8a8a9c;
+      --site-accent: #ffffff;
+      --site-accent-ink: #050507;
+      --badge-ok: #10b981;
+      --mesh-rgb: 255, 255, 255;
+      --glow-color: rgba(255, 255, 255, 0.14);
+    }
+
+    [data-theme="paper"] {
+      --site-bg: #f4f5f8;
+      --site-surface: #ffffff;
+      --site-card: #f8f9fb;
+      --site-border: #d8dce6;
+      --site-border-strong: #98a2b3;
+      --site-ink: #09090b;
+      --site-muted: #52525b;
+      --site-accent: #09090b;
+      --site-accent-ink: #ffffff;
+      --badge-ok: #059669;
+      --mesh-rgb: 9, 9, 11;
+      --glow-color: rgba(9, 9, 11, 0.08);
+    }
+
+    [data-theme="cobalt"] {
+      --site-bg: #050a17;
+      --site-surface: #0b132b;
+      --site-card: #101c3d;
+      --site-border: #1d2f5e;
+      --site-border-strong: #3b5998;
+      --site-ink: #f0f5ff;
+      --site-muted: #8da2d4;
+      --site-accent: #38bdf8;
+      --site-accent-ink: #050a17;
+      --badge-ok: #34d399;
+      --mesh-rgb: 56, 189, 248;
+      --glow-color: rgba(56, 189, 248, 0.18);
+    }
+
+    [data-theme="rose"] {
+      --site-bg: #fdf2f6;
+      --site-surface: #ffffff;
+      --site-card: #fff8fb;
+      --site-border: #f3c1d4;
+      --site-border-strong: #e18aaa;
+      --site-ink: #1f1218;
+      --site-muted: #7c5264;
+      --site-accent: #db2777;
+      --site-accent-ink: #ffffff;
+      --badge-ok: #059669;
+      --mesh-rgb: 219, 39, 119;
+      --glow-color: rgba(219, 39, 119, 0.14);
+    }
+
+    [data-theme="emerald"] {
+      --site-bg: #040d09;
+      --site-surface: #081711;
+      --site-card: #0d2219;
+      --site-border: #193c2e;
+      --site-border-strong: #2d6a52;
+      --site-ink: #ecfdf5;
+      --site-muted: #7ab39b;
+      --site-accent: #10b981;
+      --site-accent-ink: #040d09;
+      --badge-ok: #34d399;
+      --mesh-rgb: 16, 185, 129;
+      --glow-color: rgba(16, 185, 129, 0.18);
+    }
+
+    [data-theme="amber"] {
+      --site-bg: #0c0905;
+      --site-surface: #140f08;
+      --site-card: #1d160c;
+      --site-border: #362817;
+      --site-border-strong: #634929;
+      --site-ink: #fffbeb;
+      --site-muted: #b59b78;
+      --site-accent: #f59e0b;
+      --site-accent-ink: #0c0905;
+      --badge-ok: #10b981;
+      --mesh-rgb: 245, 158, 11;
+      --glow-color: rgba(245, 158, 11, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--site-bg);
+      color: var(--site-ink);
+      font-family: 'Inter', -apple-system, sans-serif;
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+    }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--site-bg);
+    }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* ==========================================================================
+       ANIMATION D'ENTRÉE STYLE ANTHROPIC (INTRO CHORÉGRAPHIÉE)
+       ========================================================================== */
+    @keyframes introRingDraw {
+      0% { stroke-dashoffset: 250; transform: rotate(-120deg); }
+      100% { stroke-dashoffset: 0; transform: rotate(0deg); }
+    }
+    @keyframes introAxisDraw {
+      0% { stroke-dashoffset: 60; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes introNodePop {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.22); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes introLetterIn {
+      0% { opacity: 0; transform: translateY(18px); letter-spacing: 0.75em; filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0); letter-spacing: 0.42em; filter: blur(0px); }
+    }
+    @keyframes introCurtainUp {
+      0% { transform: translateY(0%); opacity: 1; }
+      100% { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+    }
+
+    #anthropic-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--site-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      animation: introCurtainUp 0.95s cubic-bezier(0.76, 0, 0.24, 1) 1.55s forwards;
+    }
+    .intro-ring {
+      stroke-dasharray: 250;
+      stroke-dashoffset: 250;
+      transform-origin: 50px 50px;
+      animation: introRingDraw 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+    }
+    .intro-axis {
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: introAxisDraw 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+    }
+    .intro-n1 {
+      transform-origin: 32px 60px;
+      transform: scale(0);
+      animation: introNodePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.65s forwards;
+    }
+    .intro-n2 {
+      transform-origin: 68px 40px;
+      transform: scale(0);
+      animation: introNodePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.78s forwards;
+    }
+    .intro-wordmark {
+      opacity: 0;
+      animation: introLetterIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+    }
+
+    #global-constellation {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--badge-ok), var(--site-accent));
+      box-shadow: 0 0 12px var(--badge-ok);
+      z-index: 60;
+    }
+
+    /* ==========================================================================
+       ANIMATIONS D'ENTRÉE HERO CINÉTIQUES
+       ========================================================================== */
+    @keyframes wordRise {
+      0% { opacity: 0; transform: translateY(115%) rotateX(-25deg); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0%) rotateX(0deg); filter: blur(0px); }
+    }
+    @keyframes heroFadeLift {
+      0% { opacity: 0; transform: translateY(28px) scale(0.98); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .word-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 0.08em;
+    }
+    .word-rise {
+      display: inline-block;
+      opacity: 0;
+      animation: wordRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .hero-stagger {
+      opacity: 0;
+      animation: heroFadeLift 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ==========================================================================
+       CONTENEUR 3D INTERACTIF DE LA PREVIEW DESKTOP AZOT
+       ========================================================================== */
+    .stage-3d {
+      perspective: 1650px;
+      transform-style: preserve-3d;
+    }
+    .azot-3d-window {
+      transform-style: preserve-3d;
+      transform: rotateY(-8deg) rotateX(3.5deg);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.35s ease;
+      box-shadow:
+        -24px 32px 70px rgba(0, 0, 0, 0.65),
+        0 0 0 1px var(--site-border-strong),
+        0 0 60px var(--glow-color);
+    }
+    .azot-3d-window.flat-mode {
+      transform: rotateY(0deg) rotateX(0deg) !important;
+    }
+    .specular-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: 18px;
+      background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255,255,255,0.13), transparent 58%);
+      z-index: 30;
+    }
+
+    .azot-ui-btn {
+      background: var(--site-card);
+      border: 1px solid var(--site-border);
+      color: var(--site-ink);
+      border-radius: 9px;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    .azot-ui-btn:hover {
+      border-color: var(--site-border-strong);
+      transform: translateY(-1px);
+    }
+    .azot-ui-btn:active { transform: scale(0.95); }
+
+    .azot-win-ctrl {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--site-card);
+      border: 1px solid var(--site-border);
+      color: var(--site-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .azot-win-ctrl:hover { border-color: var(--site-border-strong); }
+
+    .azot-tab-pill {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      border: 1px solid var(--site-border-strong);
+      background: var(--site-card);
+      color: var(--site-ink);
+      font-weight: 600;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .azot-tab-inactive {
+      border-color: transparent;
+      background: transparent;
+      color: var(--site-muted);
+      font-weight: 500;
+    }
+    .azot-tab-inactive:hover {
+      color: var(--site-ink);
+      background: var(--site-card);
+    }
+
+    @keyframes packetFlow {
+      0% { left: 0%; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 100%; opacity: 0; }
+    }
+    .tunnel-dot {
+      position: absolute;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--badge-ok);
+      box-shadow: 0 0 8px var(--badge-ok);
+      transform: translate(-50%, -50%);
+      animation: packetFlow 1.4s linear infinite;
+    }
+
+    @keyframes eqPulse {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+    .eq-bar {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--badge-ok);
+    }
+    .audio-playing .eq-bar:nth-child(1) { animation: eqPulse 0.9s ease-in-out infinite; }
+    .audio-playing .eq-bar:nth-child(2) { animation: eqPulse 0.65s ease-in-out 0.2s infinite; }
+    .audio-playing .eq-bar:nth-child(3) { animation: eqPulse 0.8s ease-in-out 0.4s infinite; }
+
+    /* ==========================================================================
+       RÉPLIQUE PIXEL-PERFECT DE L'INTERFACE TÉLÉPHONE AZOT iOS (CAPTURE EXACT)
+       ========================================================================== */
+    .azot-iphone-shell {
+      width: 100%;
+      max-width: 392px;
+      margin: 0 auto;
+      border-radius: 46px;
+      padding: 10px;
+      background: linear-gradient(145deg, #272730, #111116);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 0 55px var(--glow-color);
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.4s ease;
+    }
+
+    .azot-iphone-screen {
+      position: relative;
+      width: 100%;
+      height: 775px;
+      border-radius: 38px;
+      background: var(--site-bg);
+      color: var(--site-ink);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--site-border);
+      user-select: none;
+    }
+
+    .azot-mobile-grid-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .mob-engine-pill {
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--site-card);
+      border: 1px solid var(--site-border);
+      color: var(--site-muted);
+      white-space: nowrap;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .mob-engine-pill.active {
+      background: var(--site-accent);
+      color: var(--site-accent-ink);
+      border-color: var(--site-accent);
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .mob-quick-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 13px 15px;
+      border-radius: 15px;
+      background: var(--site-card);
+      border: 1px solid var(--site-border);
+      color: var(--site-ink);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.18s ease;
+      cursor: pointer;
+      text-align: left;
+    }
+    .mob-quick-card:hover {
+      border-color: var(--site-border-strong);
+      transform: translateY(-1px);
+    }
+    .mob-quick-card:active {
+      transform: scale(0.97);
+    }
+
+    .mob-theme-pill {
+      flex: 1;
+      height: 34px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--site-card);
+      border: 1px solid var(--site-border);
+      color: var(--site-muted);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .mob-theme-pill.active {
+      background: var(--site-accent);
+      color: var(--site-accent-ink);
+      border-color: var(--site-accent);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    @keyframes wavePulseMob {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+    .mob-wave-bar {
+      width: 2.2px;
+      border-radius: 99px;
+      background: currentColor;
+      transform-origin: center;
+    }
+    .mob-audio-active .mob-wave-bar:nth-child(1) { animation: wavePulseMob 0.8s ease-in-out infinite; }
+    .mob-audio-active .mob-wave-bar:nth-child(2) { animation: wavePulseMob 0.6s ease-in-out 0.15s infinite; }
+    .mob-audio-active .mob-wave-bar:nth-child(3) { animation: wavePulseMob 0.9s ease-in-out 0.3s infinite; }
+    .mob-audio-active .mob-wave-bar:nth-child(4) { animation: wavePulseMob 0.7s ease-in-out 0.1s infinite; }
+    .mob-audio-active .mob-wave-bar:nth-child(5) { animation: wavePulseMob 0.85s ease-in-out 0.25s infinite; }
+
+    /* ==========================================================================
+       SCROLLYTELLING STICKY + CARTES MAGNÉTIQUES + REVEALS
+       ========================================================================== */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(48px) scale(0.97);
+      filter: blur(6px);
+      transition:
+        opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0px);
+    }
+
+    .magnetic-card {
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+    .magnetic-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(320px circle at var(--cx, 50%) var(--cy, 50%), var(--glow-color), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .magnetic-card:hover::before { opacity: 1; }
+
+    .ram-bar-fill {
+      width: 0%;
+      transition: width 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #sticky-showcase {
+      position: relative;
+      min-height: 260vh;
+    }
+    .sticky-viewport {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .stage-pill {
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .stage-pill.active {
+      border-color: var(--badge-ok);
+      background: var(--site-card);
+      transform: translateX(8px);
+    }
+
+    @media (max-width: 1023px) {
+      #sticky-showcase {
+        min-height: auto;
+        padding-top: 3rem;
+        padding-bottom: 3rem;
+      }
+      .sticky-viewport {
+        position: static;
+        height: auto;
+        overflow: visible;
+      }
+      .stage-pill.active {
+        transform: none;
+      }
+    }
+
+    /* Section finale monumentale pilotée par le scroll */
+    #anthropic-finale {
+      position: relative;
+      min-height: 185vh;
+    }
+    .finale-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .finale-halo {
+      position: absolute;
+      width: 720px;
+      height: 720px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow-color) 0%, transparent 68%);
+      pointer-events: none;
+      transform: scale(var(--halo-scale, 0.6));
+      opacity: var(--halo-opacity, 0.2);
+      transition: background 0.4s ease;
+    }
+    .finale-pulse-ring {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 1px solid var(--badge-ok);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .finale-ring-path {
+      stroke-dasharray: 290;
+      stroke-dashoffset: var(--ring-offset, 290);
+      transform-origin: 50px 50px;
+      transform: rotate(var(--ring-rot, -90deg));
+    }
+    .finale-axis-path {
+      stroke-dasharray: 56;
+      stroke-dashoffset: var(--axis-offset, 56);
+    }
+    .finale-node {
+      transform-origin: center;
+      transform: scale(var(--node-scale, 0));
+    }
+    .finale-word-left {
+      transform: translateX(var(--word-shift-l, -60px));
+      opacity: var(--word-opacity, 0);
+    }
+    .finale-word-right {
+      transform: translateX(var(--word-shift-r, 60px));
+      opacity: var(--word-opacity, 0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       0. ANIMATION D'ENTRÉE STYLE ANTHROPIC (INTRO CHORÉGRAPHIÉE)
+       ======================================================================== -->
+  <div id="anthropic-intro" aria-hidden="true">
+    <svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+      <circle class="intro-ring" cx="50" cy="50" r="38" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      <line class="intro-axis" x1="32" y1="60" x2="68" y2="40" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      <circle class="intro-n1" cx="32" cy="60" r="8.5" fill="currentColor"/>
+      <circle class="intro-n2" cx="68" cy="40" r="8.5" fill="currentColor"/>
+    </svg>
+    <div class="intro-wordmark font-display text-sm font-bold pl-[0.42em]">AZOT</div>
+  </div>
+
+  <!-- Contrôleur flottant de musique de fond ambiante -->
+  <button id="ambient-audio-btn" onclick="toggleAmbientMusic()" title="Musique de fond Azot Ambient" class="fixed bottom-4 left-4 z-50 px-3 py-2 rounded-full bg-[var(--site-surface)]/90 backdrop-blur-md border border-[var(--site-border)] hover:border-[var(--site-border-strong)] flex items-center gap-2 text-[11px] sm:text-xs font-mono-code shadow-xl transition hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+    <div id="eq-bars" class="flex items-end gap-[2px] h-3.5">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </div>
+    <span id="ambient-audio-label" class="text-[var(--site-muted)]">Ambiance : Off</span>
+  </button>
+
+  <canvas id="global-constellation"></canvas>
+  <div id="scroll-progress-bar"></div>
+
+  <!-- Barre de navigation minimale fixe (Adaptée Mobile & Desktop) -->
+  <header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md border-b border-[var(--site-border)] bg-[var(--site-bg)]/85 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <a href="#top" class="flex items-center gap-2 group shrink-0">
+        <svg class="transition-transform duration-500 group-hover:rotate-45" width="22" height="22" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.4"/>
+          <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>
+          <circle cx="24.5" cy="14.5" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="font-display font-bold text-sm sm:text-base tracking-wider">AZOT</span>
+        <span class="font-mono-code text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full border border-[var(--badge-ok)]/50 text-[var(--badge-ok)] bg-[var(--badge-ok)]/10">v1.2</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-[var(--site-muted)]">
+        <a href="#sticky-showcase" class="hover:text-[var(--site-ink)] transition">Modules</a>
+        <a href="#benchmark" class="hover:text-[var(--site-ink)] transition">RAM</a>
+        <a href="#features" class="hover:text-[var(--site-ink)] transition">Architecture</a>
+        <a href="#os-availability" class="hover:text-[var(--site-ink)] transition flex items-center gap-1.5">
+          <span id="nav-os-label">OS détecté</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--badge-ok)]"></span>
+        </a>
+        <a href="https://cebonvieuxaxel.github.io/azot/changelogs/" class="hover:text-[var(--site-ink)] transition">Changelogs</a>
+      </nav>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <a href="https://cebonvieuxaxel.github.io/azot/changelogs/" title="Voir les patch notes" class="px-2.5 sm:px-3 py-2 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-mono-code text-xs font-bold flex items-center gap-1.5 transition hover:-translate-y-0.5 active:scale-95">
+          <i class="fa-solid fa-clock-rotate-left text-[var(--badge-ok)] text-[11px]"></i>
+          <span class="hidden sm:inline">Changelogs</span>
+        </a>
+        <a href="https://github.com/CeBonVieuxAxel/Azot-Browser" target="_blank" rel="noopener noreferrer" aria-label="Dépôt GitHub Azot Browser" title="GitHub — Azot Browser" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-[var(--site-ink)] flex items-center justify-center text-sm sm:text-base transition hover:border-[var(--site-border-strong)] hover:-translate-y-0.5 active:scale-95">
+          <i class="fa-brands fa-github"></i>
+        </a>
+        <div id="header-os-action"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       1. HERO SPLIT-SCREEN : ARGUMENTS À GAUCHE + PREVIEW DESKTOP OU MOBILE iOS
+       ======================================================================== -->
+  <section id="top" class="relative z-10 pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-28 px-4 sm:px-8 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+      <!-- Colonne Gauche : Pitch ultra-concis avec animation cinétique par mot -->
+      <div id="hero-left-col" class="lg:col-span-5 flex flex-col items-start gap-5 sm:gap-6">
+        <div class="hero-stagger inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-[11px] sm:text-xs" style="animation-delay: 1.7s;">
+          <span class="w-2 h-2 rounded-full bg-[var(--badge-ok)] animate-pulse shrink-0"></span>
+          <span id="hero-os-badge">🇫🇷 0 Télémétrie · Détection OS...</span>
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-5xl xl:text-[54px] font-bold tracking-tight leading-[1.06]">
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 1.75s;">Moins</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 1.83s;">de</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 1.91s;">RAM.</span></span><br/>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 2.00s;">Plus</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 2.08s;">de</span></span>
+          <span class="word-mask"><span class="word-rise" style="animation-delay: 2.16s;">contrôle.</span></span>
+        </h1>
+
+        <p class="hero-stagger text-sm sm:text-base text-[var(--site-muted)] max-w-md leading-relaxed" style="animation-delay: 2.1s;">
+          <strong class="text-[var(--site-ink)]">Hibernation extrême</strong>, coffre-fort chiffré <strong class="text-[var(--site-ink)]">Azot Vault</strong>, vue scindée et hébergement HTTPS intégré.
+        </p>
+
+        <!-- Zone dynamique de disponibilité & installation selon l'OS détecté -->
+        <div id="hero-os-cta" class="hero-stagger w-full flex flex-col gap-3 pt-1" style="animation-delay: 2.22s;"></div>
+
+        <div class="hero-stagger flex flex-wrap items-center gap-2.5 sm:gap-3" style="animation-delay: 2.3s;">
+          <a href="https://cebonvieuxaxel.github.io/azot/changelogs/" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-xs font-mono-code font-bold flex items-center gap-2 hover:border-[var(--site-border-strong)] transition hover:-translate-y-0.5 active:scale-95">
+            <i class="fa-solid fa-list-ul text-[var(--badge-ok)]"></i>
+            <span>Patch Notes</span>
+          </a>
+          <button id="toggle-3d-btn" onclick="toggle3DFlat()" class="hidden lg:flex px-3.5 py-2.5 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-xs font-mono-code font-bold items-center gap-2 hover:border-[var(--site-border-strong)] transition cursor-pointer" title="Basculer vue 3D / plate">
+            <i class="fa-solid fa-cube text-[var(--badge-ok)]"></i>
+            <span id="toggle-3d-label">3D</span>
+          </button>
+          <select id="os-switcher" onchange="applyOSExperience(this.value, true)" aria-label="Simuler un autre OS" class="px-3 py-2.5 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] text-xs font-mono-code text-[var(--site-muted)] hover:text-[var(--site-ink)] cursor-pointer outline-none">
+            <option value="auto">OS : Auto</option>
+            <option value="windows">Windows</option>
+            <option value="ios">iOS / iPhone</option>
+            <option value="android">Android</option>
+            <option value="macos">macOS</option>
+            <option value="linux">Linux</option>
+          </select>
+        </div>
+
+        <!-- Sélecteur rapide de thème synchronisé avec l'UI preview (Desktop & Mobile) -->
+        <div class="hero-stagger pt-1 flex flex-col gap-2" style="animation-delay: 2.38s;">
+          <span class="font-mono-code text-[11px] uppercase tracking-wider text-[var(--site-muted)]">Thème de l'UI & du site</span>
+          <div class="flex items-center gap-2.5">
+            <button onclick="syncTheme('obsidian')" title="Obsidian" class="w-6 h-6 rounded-full bg-[#050507] border-2 border-zinc-500 hover:scale-110 transition cursor-pointer"></button>
+            <button onclick="syncTheme('paper')" title="Paper" class="w-6 h-6 rounded-full bg-white border-2 border-zinc-400 hover:scale-110 transition cursor-pointer"></button>
+            <button onclick="syncTheme('cobalt')" title="Cobalt" class="w-6 h-6 rounded-full bg-[#38bdf8] border-2 border-transparent hover:scale-110 transition cursor-pointer"></button>
+            <button onclick="syncTheme('rose')" title="Rose" class="w-6 h-6 rounded-full bg-[#db2777] border-2 border-transparent hover:scale-110 transition cursor-pointer"></button>
+            <button onclick="syncTheme('emerald')" title="Emerald" class="w-6 h-6 rounded-full bg-[#10b981] border-2 border-transparent hover:scale-110 transition cursor-pointer"></button>
+            <button onclick="syncTheme('amber')" title="Amber" class="w-6 h-6 rounded-full bg-[#f59e0b] border-2 border-transparent hover:scale-110 transition cursor-pointer"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne Droite : BASCULE AUTOMATIQUE ENTRE PREVIEW DESKTOP ET PREVIEW TÉLÉPHONE AZOT -->
+      <div class="hero-stagger lg:col-span-7 w-full" style="animation-delay: 1.85s;">
+
+        <!-- ==================================================================
+             A. PREVIEW DESKTOP (WINDOWS / MACOS / LINUX)
+             ================================================================== -->
+        <div id="azot-desktop-preview-wrapper" class="stage-3d w-full">
+          <div id="azot-3d-stage" class="w-full">
+            <div id="azot-3d-card" class="azot-3d-window relative w-full h-[545px] sm:h-[575px] rounded-[18px] bg-[var(--site-bg)] border border-[var(--site-border)] p-2.5 flex gap-2.5 overflow-hidden select-none">
+              <div class="specular-sheen" id="specular-sheen"></div>
+
+              <!-- PANNEAU LATÉRAL EXACT -->
+              <aside class="w-[180px] sm:w-[216px] h-full rounded-[14px] bg-[var(--site-surface)] border border-[var(--site-border)] p-2.5 flex flex-col justify-between shrink-0 z-10">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-end gap-1">
+                    <button onclick="notifyPreview('Réduire')" class="azot-win-ctrl" title="Réduire">
+                      <i class="fa-solid fa-minus text-[8px]"></i>
+                    </button>
+                    <button onclick="toggle3DFlat()" class="azot-win-ctrl" title="Agrandir">
+                      <span class="w-2.5 h-2.5 rounded-[2px] bg-[var(--site-ink)] block"></span>
+                    </button>
+                    <button onclick="openPreviewPanel('home')" class="azot-win-ctrl" title="Fermer">
+                      <i class="fa-solid fa-xmark text-[9px]"></i>
+                    </button>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <svg width="20" height="20" viewBox="0 0 36 36" fill="none">
+                        <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.5"/>
+                        <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>
+                        <circle cx="24.5" cy="14.5" r="3.4" fill="currentColor"/>
+                      </svg>
+                      <span class="font-display font-bold text-xs">Azot</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button onclick="notifyPreview('Barre épinglée')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]" title="Épingler">
+                        <i class="fa-solid fa-thumbtack"></i>
+                      </button>
+                      <button onclick="pulsePreviewSpider()" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px]" title="Animation">
+                        <i class="fa-solid fa-play"></i>
+                      </button>
+                      <button onclick="openPreviewPanel('palette')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]" title="Ctrl+K">
+                        <i class="fa-solid fa-table-columns"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-[10px] bg-[var(--site-card)] border border-[var(--site-border)] text-[11px] text-[var(--site-muted)]">
+                    <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+                    <input id="preview-omnibox" type="text" placeholder="URL / Recherche" onkeydown="if(event.key==='Enter'){syncSearch(this.value);}" class="bg-transparent border-none outline-none w-full text-[var(--site-ink)] placeholder-[var(--site-muted)] text-[11px]" />
+                  </div>
+
+                  <button onclick="cycleWorkspace()" class="azot-ui-btn px-2.5 py-1.5 flex items-center justify-between text-[11px] font-semibold">
+                    <span id="preview-workspace-label">Perso</span>
+                    <i class="fa-solid fa-chevron-down text-[9px] text-[var(--site-muted)]"></i>
+                  </button>
+
+                  <div class="flex items-center gap-1">
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px] text-[var(--site-muted)]"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px] text-[var(--site-muted)]"><i class="fa-solid fa-chevron-right"></i></button>
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px]"><i class="fa-solid fa-rotate-right"></i></button>
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px]"><i class="fa-solid fa-house"></i></button>
+                    <button onclick="openPreviewPanel('split')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[9px]" title="Vue scindée"><i class="fa-solid fa-table-columns"></i></button>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="incrementShield()" class="azot-ui-btn px-2.5 h-6 flex items-center gap-1.5 font-mono-code text-[10px]">
+                      <i class="fa-solid fa-shield-halved text-[var(--badge-ok)]"></i>
+                      <span id="preview-shield-count">279</span>
+                    </button>
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn w-6 h-6 flex items-center justify-center text-[10px]">
+                      <i class="fa-solid fa-wifi text-[var(--badge-ok)]"></i>
+                    </button>
+                  </div>
+
+                  <div id="preview-tabs-list" class="flex flex-col gap-1 max-h-[100px] overflow-y-auto pt-0.5">
+                    <div onclick="openPreviewPanel('home')" class="azot-tab-pill">
+                      <div class="flex items-center gap-2 truncate">
+                        <i class="fa-solid fa-magnifying-glass text-[10px] text-[var(--site-muted)]"></i>
+                        <span class="truncate">Accueil</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="addPreviewTab(false)" class="azot-ui-btn h-7 flex items-center justify-center gap-1.5 text-[11px] font-semibold">
+                      <i class="fa-solid fa-plus text-[9px]"></i>
+                      <span>Onglet</span>
+                    </button>
+                    <button onclick="addPreviewTab(true)" class="azot-ui-btn h-7 flex items-center justify-center gap-1.5 text-[11px] font-semibold">
+                      <i class="fa-solid fa-glasses text-[10px]"></i>
+                      <span>Privé</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5 pt-2 border-t border-[var(--site-border)]">
+                  <div onclick="togglePreviewHibernation()" class="azot-ui-btn p-2 flex flex-col gap-1.5 font-mono-code text-[10px]">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-[var(--badge-ok)] animate-pulse"></span>
+                      <span><strong id="preview-ram-val">74,9</strong> Mo</span>
+                    </div>
+                    <canvas id="preview-ram-canvas" width="175" height="26" class="w-full h-6 block"></canvas>
+                  </div>
+
+                  <button id="preview-hibernation-btn" onclick="togglePreviewHibernation()" class="azot-ui-btn h-7 px-2 flex items-center justify-center gap-1.5 text-[10.5px] font-semibold border-[var(--site-border-strong)]">
+                    <i class="fa-regular fa-snowflake text-[11px]"></i>
+                    <span>Hibernation extrême</span>
+                  </button>
+
+                  <div class="flex items-center justify-between gap-1">
+                    <button onclick="openPreviewPanel('host')" class="azot-ui-btn px-2 h-7 flex items-center justify-center gap-1 font-mono-code text-[9.5px] font-bold shrink-0" title="Azot Host">
+                      <i class="fa-solid fa-tower-broadcast text-[9px]"></i>
+                      <span>Host</span>
+                    </button>
+                    <button onclick="openPreviewPanel('history')" class="azot-ui-btn w-7 h-7 flex items-center justify-center text-[10px]" title="Historique">
+                      <i class="fa-solid fa-clock-rotate-left"></i>
+                    </button>
+                    <button onclick="notifyPreview('Téléchargements')" class="azot-ui-btn w-7 h-7 flex items-center justify-center text-[10px]" title="Téléchargements">
+                      <i class="fa-solid fa-download"></i>
+                    </button>
+                    <button onclick="openPreviewPanel('extensions')" class="azot-ui-btn w-7 h-7 flex items-center justify-center text-[10px]" title="Extensions">
+                      <i class="fa-solid fa-puzzle-piece"></i>
+                    </button>
+                    <button onclick="openPreviewPanel('settings')" class="azot-ui-btn w-7 h-7 flex items-center justify-center text-[10px]" title="Paramètres">
+                      <i class="fa-solid fa-gear"></i>
+                    </button>
+                    <button onclick="openPreviewPanel('vault')" class="w-5 h-7 flex items-center justify-center text-[11px] text-[var(--site-ink)] hover:text-[var(--badge-ok)] transition cursor-pointer" title="Azot Vault">
+                      <i class="fa-solid fa-shield"></i>
+                    </button>
+                  </div>
+                </div>
+              </aside>
+
+              <!-- VIEWPORT PRINCIPAL DESKTOP -->
+              <div class="flex-1 h-full rounded-[14px] bg-[var(--site-bg)] border border-[var(--site-border)] relative overflow-hidden flex flex-col">
+                <div id="preview-pane-home" class="relative w-full h-full flex flex-col items-center justify-center p-5">
+                  <canvas id="preview-spider-canvas" class="absolute inset-0 w-full h-full"></canvas>
+
+                  <button onclick="toggleAmbientMusic()" title="Musique de fond ambiante" class="azot-ui-btn absolute top-3.5 right-3.5 z-20 w-8 h-8 flex items-center justify-center text-[11px]">
+                    <i id="preview-music-icon" class="fa-solid fa-music"></i>
+                  </button>
+
+                  <div class="relative z-10 w-full max-w-md flex flex-col items-center gap-5 pointer-events-none">
+                    <div class="flex flex-col items-center gap-2.5">
+                      <svg width="42" height="42" viewBox="0 0 36 36" fill="none">
+                        <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.4"/>
+                        <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle cx="11.5" cy="21.5" r="3.4" fill="currentColor"/>
+                        <circle cx="24.5" cy="14.5" r="3.4" fill="currentColor"/>
+                      </svg>
+                      <span class="font-display text-lg font-bold tracking-[0.38em] pl-[0.38em]">AZOT</span>
+                    </div>
+
+                    <div class="w-full pointer-events-auto flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] shadow-xl">
+                      <div class="flex items-center gap-2.5 flex-1">
+                        <i class="fa-solid fa-magnifying-glass text-xs text-[var(--site-muted)]"></i>
+                        <input id="preview-center-search" type="text" placeholder="Rechercher..." onkeydown="if(event.key==='Enter'){syncSearch(this.value);}" class="bg-transparent border-none outline-none text-xs text-[var(--site-ink)] placeholder-[var(--site-muted)] w-full" />
+                      </div>
+                      <span class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[var(--site-bg)] border border-[var(--site-border)] text-[var(--site-muted)]">Google</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Panneau Azot Vault -->
+                <div id="preview-pane-vault" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-3.5 z-20">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display font-bold text-sm flex items-center gap-2">
+                      <i class="fa-solid fa-shield text-[var(--badge-ok)]"></i> Azot Vault · AES-256-GCM
+                    </span>
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] space-y-2.5">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-semibold">github.com</span>
+                      <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">Windows Hello</span>
+                    </div>
+                    <div class="font-mono-code text-[11px] text-[var(--site-muted)]">axel@azot.dev · ••••••••••••••••</div>
+                    <div class="flex items-center gap-2 pt-1">
+                      <button onclick="notifyPreview('Copié & effacé dans 20s')" class="px-2.5 py-1 rounded-lg bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-[10px] cursor-pointer">
+                        Copier
+                      </button>
+                      <button onclick="notifyPreview('Import CSV Chrome prêt')" class="azot-ui-btn px-2.5 py-1 text-[10px]">
+                        Importer CSV
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Panneau Vue Scindée -->
+                <div id="preview-pane-split" class="hidden w-full h-full bg-[var(--site-bg)] p-4 flex-col gap-2.5 z-20">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display font-bold text-xs">Vue scindée</span>
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 flex-1">
+                    <div class="rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] p-3 flex flex-col justify-between">
+                      <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">gemini.google.com</span>
+                      <p class="text-[11px] text-[var(--site-muted)]">Gauche</p>
+                    </div>
+                    <div class="rounded-xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] p-3 flex flex-col justify-between">
+                      <span class="font-mono-code text-[10px]">x.com</span>
+                      <p class="text-[11px] text-[var(--site-muted)]">Droite</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Panneau Palette Ctrl+K -->
+                <div id="preview-pane-palette" class="hidden w-full h-full bg-[var(--site-bg)]/95 p-5 flex-col justify-center gap-3 z-20">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono-code text-xs text-[var(--badge-ok)]">Ctrl+K</span>
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2 py-0.5 text-[10px]">Échap</button>
+                  </div>
+                  <div class="rounded-xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] p-2.5 space-y-1.5 text-xs">
+                    <div onclick="openPreviewPanel('vault')" class="p-2 rounded-lg hover:bg-[var(--site-card)] flex justify-between cursor-pointer">
+                      <span>Azot Vault</span>
+                      <span class="font-mono-code text-[10px] text-[var(--site-muted)]">AES-256</span>
+                    </div>
+                    <div onclick="openPreviewPanel('split')" class="p-2 rounded-lg hover:bg-[var(--site-card)] flex justify-between cursor-pointer">
+                      <span>Vue scindée</span>
+                      <span class="font-mono-code text-[10px] text-[var(--site-muted)]">Split</span>
+                    </div>
+                    <div onclick="togglePreviewHibernation()" class="p-2 rounded-lg hover:bg-[var(--site-card)] flex justify-between cursor-pointer">
+                      <span>Hibernation extrême</span>
+                      <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">RAM</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Panneau Host intégré -->
+                <div id="preview-pane-host" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-4 z-20">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display font-bold text-sm">Azot Host · HTTPS</span>
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] space-y-3">
+                    <div class="font-mono-code text-[11px] text-[var(--site-muted)]">C:\Sites\mon-projet · Port 8080</div>
+                    <div class="relative h-1.5 rounded-full bg-[var(--site-bg)] overflow-hidden">
+                      <div id="preview-host-flow" class="hidden">
+                        <span class="tunnel-dot" style="animation-delay: 0s;"></span>
+                        <span class="tunnel-dot" style="animation-delay: 0.45s;"></span>
+                        <span class="tunnel-dot" style="animation-delay: 0.9s;"></span>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span id="preview-host-url" class="font-mono-code text-[11px] text-[var(--site-muted)] truncate">—</span>
+                      <button id="preview-host-btn" onclick="togglePreviewHost()" class="px-3 py-1.5 rounded-lg bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-[11px] cursor-pointer">
+                        Déployer
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Panneau Thèmes / Réglages -->
+                <div id="preview-pane-settings" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-4 z-20">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display font-bold text-sm">Thèmes Azot</span>
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <button onclick="syncTheme('obsidian')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#050507] border border-zinc-500"></span> Obsidian
+                    </button>
+                    <button onclick="syncTheme('paper')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                      <span class="w-3.5 h-3.5 rounded-full bg-white border border-zinc-400"></span> Paper
+                    </button>
+                    <button onclick="syncTheme('cobalt')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#38bdf8]"></span> Cobalt
+                    </button>
+                    <button onclick="syncTheme('rose')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#db2777]"></span> Rose
+                    </button>
+                    <button onclick="syncTheme('emerald')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#10b981]"></span> Emerald
+                    </button>
+                    <button onclick="syncTheme('amber')" class="azot-ui-btn p-2.5 flex items-center gap-2 text-xs font-medium">
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#f59e0b]"></span> Amber
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Panneau Extensions / Historique -->
+                <div id="preview-pane-extensions" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-3 z-20">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display font-bold text-sm">Extensions .CRX</span>
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between text-xs">
+                    <span>Azot Shield Native</span>
+                    <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">Actif</span>
+                  </div>
+                </div>
+
+                <div id="preview-pane-history" class="hidden w-full h-full bg-[var(--site-bg)] p-5 flex-col justify-center gap-3 z-20">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display font-bold text-sm">Historique local</span>
+                    <button onclick="openPreviewPanel('home')" class="azot-ui-btn px-2.5 py-1 text-[10px]">Fermer</button>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-[11px] text-[var(--site-muted)]">
+                    0 donnée envoyée au cloud.
+                  </div>
+                </div>
+
+                <div id="preview-toast" class="absolute bottom-3 right-3 z-30 px-2.5 py-1 rounded-lg bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-mono-code text-[10px] font-bold opacity-0 transition-opacity duration-200 pointer-events-none"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             B. PREVIEW TÉLÉPHONE AZOT iOS (RECOPIÉE À LA PERFECTION D'APRÈS LA CAPTURE)
+             ================================================================== -->
+        <div id="azot-mobile-preview-wrapper" class="hidden w-full flex-col items-center">
+          <div class="azot-iphone-shell">
+            <div class="azot-iphone-screen">
+              <!-- Toile constellation interactive derrière la zone centrale (exact comme capture) -->
+              <canvas id="mobile-spider-canvas" class="azot-mobile-grid-bg"></canvas>
+
+              <!-- 1. STATUS BAR iOS + HEADER AZOT / PERSO -->
+              <div class="relative z-10 pt-3 px-6 flex flex-col gap-3">
+                <!-- Status bar iOS exacte : 23:26 croissant de lune + signal + wifi + 100 -->
+                <div class="flex items-center justify-between text-[13px] font-bold tracking-tight">
+                  <div class="flex items-center gap-1.5">
+                    <span>23:26</span>
+                    <i class="fa-solid fa-moon text-[11px]"></i>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[11px]">
+                    <div class="flex items-end gap-[1.5px] h-2.5">
+                      <span class="w-[2.5px] h-1 bg-current rounded-full"></span>
+                      <span class="w-[2.5px] h-1.5 bg-current rounded-full"></span>
+                      <span class="w-[2.5px] h-2 bg-current rounded-full"></span>
+                      <span class="w-[2.5px] h-2.5 bg-current rounded-full"></span>
+                    </div>
+                    <i class="fa-solid fa-wifi text-[11px]"></i>
+                    <span class="px-1.5 py-[1px] rounded-[5px] bg-[#34c759] text-black font-extrabold text-[10px] leading-tight">100</span>
+                  </div>
+                </div>
+
+                <!-- Top Bar Azot : Logo + AZOT à gauche, Perso à droite -->
+                <div class="flex items-center justify-between pt-1">
+                  <button onclick="openMobileOverlay('home')" class="flex items-center gap-2 text-left cursor-pointer">
+                    <svg width="16" height="16" viewBox="0 0 36 36" fill="none">
+                      <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.8"/>
+                      <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+                      <circle cx="11.5" cy="21.5" r="3.6" fill="currentColor"/>
+                      <circle cx="24.5" cy="14.5" r="3.6" fill="currentColor"/>
+                    </svg>
+                    <span class="font-display font-bold text-[12px] tracking-[0.14em]">AZOT</span>
+                  </button>
+
+                  <button onclick="cycleMobileWorkspace()" class="font-mono-code text-[11.5px] font-semibold text-[var(--site-muted)] hover:text-[var(--site-ink)] transition cursor-pointer">
+                    <span id="mob-workspace-label">Perso</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 2. CONTENU CENTRAL EXACT DE L'ÉCRAN D'ACCUEIL AZOT MOBILE -->
+              <div id="mob-main-home" class="relative z-10 px-5 flex flex-col items-center gap-4 my-auto">
+                <!-- Emblème circulaire Azot -->
+                <div class="flex flex-col items-center gap-3">
+                  <svg width="46" height="46" viewBox="0 0 36 36" fill="none">
+                    <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.6"/>
+                    <line x1="11.5" y1="21.5" x2="24.5" y2="14.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="11.5" cy="21.5" r="3.6" fill="currentColor"/>
+                    <circle cx="24.5" cy="14.5" r="3.6" fill="currentColor"/>
+                  </svg>
+                  <h2 class="font-sans text-[23px] font-extrabold tracking-tight text-center leading-tight">
+                    Le web sans le bruit.
+                  </h2>
+                </div>
+
+                <!-- Grande barre de recherche centrale -->
+                <div class="w-full flex items-center gap-3 px-4 py-3.5 rounded-[16px] bg-[var(--site-card)] border border-[var(--site-border)] focus-within:border-[var(--site-border-strong)] transition">
+                  <i class="fa-solid fa-magnifying-glass text-[14px] text-[var(--site-muted)]"></i>
+                  <input id="mob-center-search" type="text" placeholder="Rechercher avec Google ou URL..." onkeydown="if(event.key==='Enter'){triggerMobileSearch(this.value);}" class="bg-transparent border-none outline-none w-full text-[13.5px] text-[var(--site-ink)] placeholder-[var(--site-muted)]" />
+                </div>
+
+                <!-- Carrousel des moteurs de recherche (DuckDuckGo, Google, Brave Search, Qwant, Startpage) -->
+                <div class="w-full flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                  <button onclick="selectMobileEngine(this, 'DuckDuckGo')" class="mob-engine-pill">DuckDuckGo</button>
+                  <button onclick="selectMobileEngine(this, 'Google')" class="mob-engine-pill active">Google</button>
+                  <button onclick="selectMobileEngine(this, 'Brave Search')" class="mob-engine-pill">Brave Search</button>
+                  <button onclick="selectMobileEngine(this, 'Qwant')" class="mob-engine-pill">Qwant</button>
+                  <button onclick="selectMobileEngine(this, 'Startpage')" class="mob-engine-pill">Startpage</button>
+                </div>
+
+                <!-- Carte lecteur audio "Ambient Synth Azot / En lecture sur l'accueil" -->
+                <div onclick="toggleAmbientMusic()" class="w-full p-3 rounded-[18px] bg-[var(--site-card)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] flex items-center justify-between gap-3 cursor-pointer transition">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div id="mob-wave-box" class="w-10 h-10 rounded-[12px] bg-[var(--site-accent)] text-[var(--site-accent-ink)] flex items-center justify-center gap-[2.5px] shrink-0">
+                      <span class="mob-wave-bar h-2"></span>
+                      <span class="mob-wave-bar h-3.5"></span>
+                      <span class="mob-wave-bar h-4"></span>
+                      <span class="mob-wave-bar h-3"></span>
+                      <span class="mob-wave-bar h-2"></span>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                      <span class="text-[13px] font-bold truncate">Ambient Synth Azot</span>
+                      <span id="mob-audio-subtitle" class="font-mono-code text-[10.5px] text-[var(--site-muted)] truncate">En lecture sur l'accueil</span>
+                    </div>
+                  </div>
+                  <div class="w-8 h-8 flex items-center justify-center text-[var(--site-ink)] shrink-0">
+                    <i id="mob-audio-icon" class="fa-solid fa-pause text-xs"></i>
+                  </div>
+                </div>
+
+                <!-- Grille 2x2 des raccourcis rapides (Google, GitHub, Wikipedia, Proton) -->
+                <div class="w-full grid grid-cols-2 gap-2.5">
+                  <button onclick="triggerMobileSearch('https://www.google.com')" class="mob-quick-card">
+                    <i class="fa-solid fa-magnifying-glass text-[13px] w-4 text-center"></i>
+                    <span>Google</span>
+                  </button>
+                  <button onclick="triggerMobileSearch('https://github.com/CeBonVieuxAxel/Azot-Browser')" class="mob-quick-card">
+                    <i class="fa-solid fa-code text-[13px] w-4 text-center"></i>
+                    <span>GitHub</span>
+                  </button>
+                  <button onclick="triggerMobileSearch('https://fr.wikipedia.org')" class="mob-quick-card">
+                    <i class="fa-solid fa-book-bookmark text-[13px] w-4 text-center"></i>
+                    <span>Wikipedia</span>
+                  </button>
+                  <button onclick="triggerMobileSearch('https://proton.me')" class="mob-quick-card">
+                    <i class="fa-solid fa-shield-halved text-[13px] w-4 text-center"></i>
+                    <span>Proton</span>
+                  </button>
+                </div>
+
+                <!-- Sélecteur de thème 3 pilules (Obsidian, Paper, Cobalt) -->
+                <div class="w-full flex items-center gap-2 pt-0.5">
+                  <button id="mob-theme-obsidian" onclick="syncTheme('obsidian')" class="mob-theme-pill active">
+                    <span>Obsidian</span>
+                  </button>
+                  <button id="mob-theme-paper" onclick="syncTheme('paper')" class="mob-theme-pill">
+                    <span>Paper</span>
+                  </button>
+                  <button id="mob-theme-cobalt" onclick="syncTheme('cobalt')" class="mob-theme-pill">
+                    <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>
+                    <span>Cobalt</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- OVERLAYS INTERACTIFS POUR LES BOUTONS DU BAS SUR MOBILE (Actions, Vault, Onglets) -->
+              <div id="mob-overlay-actions" class="hidden relative z-20 mx-4 my-auto p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] space-y-2.5 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-[var(--site-border)] pb-2">
+                  <span class="font-mono-code text-xs font-bold text-[var(--badge-ok)]">⌘ Actions Azot</span>
+                  <button onclick="openMobileOverlay('home')" class="text-xs text-[var(--site-muted)] px-2 py-0.5">Fermer</button>
+                </div>
+                <button onclick="openMobileOverlay('vault')" class="w-full p-2.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-between text-xs font-semibold">
+                  <span><i class="fa-solid fa-key text-[var(--badge-ok)] mr-2"></i>Azot Vault (Face ID)</span>
+                  <span class="font-mono-code text-[10px] text-[var(--site-muted)]">AES-256</span>
+                </button>
+                <button onclick="notifyMobileToast('Hibernation extrême : 74,9 Mo')" class="w-full p-2.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-between text-xs font-semibold">
+                  <span><i class="fa-regular fa-snowflake text-[var(--badge-ok)] mr-2"></i>Hibernation extrême</span>
+                  <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">Actif</span>
+                </button>
+                <button onclick="notifyMobileToast('Azot Shield : 279 trackers bloqués')" class="w-full p-2.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-between text-xs font-semibold">
+                  <span><i class="fa-solid fa-shield-halved text-[var(--badge-ok)] mr-2"></i>Azot Shield Natif</span>
+                  <span class="font-mono-code text-[10px] text-[var(--site-muted)]">279</span>
+                </button>
+              </div>
+
+              <div id="mob-overlay-vault" class="hidden relative z-20 mx-4 my-auto p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] space-y-3 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-[var(--site-border)] pb-2">
+                  <span class="font-display text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-key text-[var(--badge-ok)]"></i> Azot Vault iOS
+                  </span>
+                  <button onclick="openMobileOverlay('home')" class="text-xs text-[var(--site-muted)] px-2 py-0.5">Fermer</button>
+                </div>
+                <div class="p-3 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] space-y-1.5">
+                  <div class="flex justify-between text-xs font-bold">
+                    <span>github.com</span>
+                    <span class="font-mono-code text-[10px] text-[var(--badge-ok)]">Face ID</span>
+                  </div>
+                  <div class="font-mono-code text-[11px] text-[var(--site-muted)]">axel@azot.dev · ••••••••••••</div>
+                </div>
+              </div>
+
+              <!-- 3. DOCK DE NAVIGATION INFÉRIEUR EXACT (Omnibox HTTPS + Flèches + Actions + Partager + Clé + Onglets [1] + Home Bar) -->
+              <div class="relative z-10 px-4 pt-2.5 pb-2 bg-[var(--site-bg)]/95 border-t border-[var(--site-border)] flex flex-col gap-3">
+                <!-- Omnibox du bas avec cadenas vert -->
+                <div class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] bg-[var(--site-card)] border border-[var(--site-border)]">
+                  <i class="fa-solid fa-lock text-[11px] text-[var(--badge-ok)]"></i>
+                  <input id="mob-bottom-url" type="text" placeholder="Rechercher ou URL..." onkeydown="if(event.key==='Enter'){triggerMobileSearch(this.value);}" class="bg-transparent border-none outline-none w-full text-[12.5px] text-[var(--site-ink)] placeholder-[var(--site-muted)]" />
+                </div>
+
+                <!-- Barre d'outils inférieure exacte -->
+                <div class="flex items-center justify-between px-1">
+                  <div class="flex items-center gap-5 text-[var(--site-muted)] text-sm">
+                    <button onclick="openMobileOverlay('home')" class="hover:text-[var(--site-ink)] transition cursor-pointer"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button onclick="openMobileOverlay('home')" class="hover:text-[var(--site-ink)] transition cursor-pointer"><i class="fa-solid fa-chevron-right"></i></button>
+                  </div>
+
+                  <button onclick="openMobileOverlay('actions')" class="px-4 py-1.5 rounded-full bg-[var(--site-card)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] flex items-center gap-1.5 text-[12px] font-bold transition cursor-pointer">
+                    <span class="font-mono-code text-[12px]">⌘</span>
+                    <span>Actions</span>
+                  </button>
+
+                  <div class="flex items-center gap-4 text-[var(--site-ink)] text-sm">
+                    <button onclick="notifyMobileToast('Lien Azot copié')" class="hover:text-[var(--badge-ok)] transition cursor-pointer" title="Partager">
+                      <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                    </button>
+                    <button onclick="openMobileOverlay('vault')" class="hover:text-[var(--badge-ok)] transition cursor-pointer" title="Azot Vault">
+                      <i class="fa-solid fa-key"></i>
+                    </button>
+                    <button onclick="incrementMobileTabs()" class="w-6 h-6 rounded-[7px] border-[1.6px] border-current flex items-center justify-center font-mono-code text-[10.5px] font-bold hover:border-[var(--badge-ok)] transition cursor-pointer" title="Onglets">
+                      <span id="mob-tab-count">1</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Home Indicator iOS -->
+                <div class="w-32 h-1 rounded-full bg-[var(--site-ink)]/85 mx-auto mt-0.5"></div>
+              </div>
+
+              <!-- Toast mobile -->
+              <div id="mob-toast" class="absolute top-16 inset-x-6 z-30 py-2 px-3 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-mono-code text-[11px] font-bold text-center opacity-0 transition-opacity duration-200 pointer-events-none shadow-lg"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       1B. DÉTECTION OS & DISPONIBILITÉ + TUTORIEL SIDELOADLY iOS
+       ======================================================================== -->
+  <section id="os-availability" class="relative z-10 py-10 sm:py-14 px-4 sm:px-8 max-w-5xl mx-auto">
+    <div id="os-dynamic-section" class="reveal-up magnetic-card rounded-3xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] p-5 sm:p-9 shadow-2xl"></div>
+  </section>
+
+  <!-- ========================================================================
+       2. SCÈNE STICKY SCROLLYTELLING (STYLE ANTHROPIC, ZÉRO BLOAT)
+       ======================================================================== -->
+  <section id="sticky-showcase" class="relative z-10 px-4 sm:px-8 max-w-6xl mx-auto">
+    <div class="sticky-viewport">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+        <div class="lg:col-span-5 flex flex-col gap-3">
+          <span class="font-mono-code text-xs uppercase tracking-widest text-[var(--badge-ok)] mb-1">Azot v1.2 · En mouvement</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-4">Tout intégré.</h2>
+
+          <div id="stage-pill-0" class="stage-pill active p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-shield text-[var(--badge-ok)]"></i>
+              <span class="font-display font-bold text-sm">Azot Vault AES-256</span>
+            </div>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">Windows Hello / Face ID</span>
+          </div>
+
+          <div id="stage-pill-1" class="stage-pill p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa-regular fa-snowflake text-[var(--badge-ok)]"></i>
+              <span class="font-display font-bold text-sm">Hibernation extrême</span>
+            </div>
+            <span class="font-mono-code text-[11px] text-[var(--badge-ok)]">74,9 Mo</span>
+          </div>
+
+          <div id="stage-pill-2" class="stage-pill p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-table-columns text-[var(--badge-ok)]"></i>
+              <span class="font-display font-bold text-sm">Vue scindée & Ctrl+K</span>
+            </div>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">Split + Tear-Off</span>
+          </div>
+
+          <div id="stage-pill-3" class="stage-pill p-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-tower-broadcast text-[var(--badge-ok)]"></i>
+              <span class="font-display font-bold text-sm">Azot Host HTTPS</span>
+            </div>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">1 clic</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div id="sticky-visual-box" class="rounded-3xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] p-6 sm:p-9 min-h-[280px] sm:min-h-[320px] flex flex-col justify-between shadow-2xl transition-transform duration-300">
+            <div class="flex items-center justify-between border-b border-[var(--site-border)] pb-4">
+              <span id="sticky-vis-tag" class="font-mono-code text-xs text-[var(--badge-ok)] font-bold">01 · AZOT VAULT</span>
+              <div class="flex gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--site-border-strong)]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--site-border-strong)]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--badge-ok)]"></span>
+              </div>
+            </div>
+
+            <div id="sticky-vis-content" class="py-6 transition-all duration-300">
+              <div class="font-display text-2xl sm:text-3xl font-bold">Mots de passe chiffrés en local.</div>
+              <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-6 font-mono-code text-[11px] sm:text-xs text-center">
+                <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">AES-256-GCM</div>
+                <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Bulle Autofill</div>
+                <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Import CSV</div>
+              </div>
+            </div>
+
+            <div class="w-full h-1.5 rounded-full bg-[var(--site-bg)] overflow-hidden">
+              <div id="sticky-sub-progress" class="h-full bg-[var(--badge-ok)] transition-all duration-150" style="width: 25%;"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       3. BENCHMARK RAM RÉEL : COMET VS FIREFOX VS AZOT (COMPTEURS ANIMÉS)
+       ======================================================================== -->
+  <section id="benchmark" class="relative z-10 py-16 sm:py-20 px-4 sm:px-8 max-w-5xl mx-auto">
+    <div class="reveal-up flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div>
+        <span class="font-mono-code text-xs uppercase tracking-widest text-[var(--badge-ok)]">Gestionnaire des tâches Windows</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1">15× plus léger.</h2>
+      </div>
+      <div class="inline-flex p-1 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] self-start">
+        <button id="bench-mode-hib" onclick="setBenchMode('hibernation')" class="px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold bg-[var(--site-accent)] text-[var(--site-accent-ink)] transition cursor-pointer">
+          Hibernation extrême
+        </button>
+        <button id="bench-mode-idle" onclick="setBenchMode('idle')" class="px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold text-[var(--site-muted)] transition cursor-pointer">
+          Standard
+        </button>
+      </div>
+    </div>
+
+    <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] p-5 sm:p-8 space-y-6">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="font-display font-bold">Comet</span>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">18 processus</span>
+          </div>
+          <span class="ram-counter font-mono-code font-bold text-red-400" data-val="1118.5">1 118,5 Mo</span>
+        </div>
+        <div class="h-3.5 rounded-full bg-[var(--site-bg)] border border-[var(--site-border)] overflow-hidden p-0.5">
+          <div id="bar-comet" data-target="100" class="ram-bar-fill h-full rounded-full bg-red-500/80"></div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="font-display font-bold">Firefox</span>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">10 processus</span>
+          </div>
+          <span class="ram-counter font-mono-code font-bold text-amber-400" data-val="750.3">750,3 Mo</span>
+        </div>
+        <div class="h-3.5 rounded-full bg-[var(--site-bg)] border border-[var(--site-border)] overflow-hidden p-0.5">
+          <div id="bar-firefox" data-target="67" class="ram-bar-fill h-full rounded-full bg-amber-400/80"></div>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-[var(--site-border)]">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="font-display font-bold text-[var(--badge-ok)]">Azot Browser v1.2</span>
+            <span class="font-mono-code text-[11px] text-[var(--site-muted)]">6 processus</span>
+          </div>
+          <span id="bench-azot-val" class="ram-counter font-mono-code font-bold text-[var(--badge-ok)]" data-val="74.9">74,9 Mo</span>
+        </div>
+        <div class="h-4 rounded-full bg-[var(--site-bg)] border border-[var(--badge-ok)]/50 overflow-hidden p-0.5">
+          <div id="bar-azot" data-target="7.2" class="ram-bar-fill h-full rounded-full bg-[var(--badge-ok)]"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       4. LES 6 PILIERS D'AZOT v1.2 (CARTES MAGNÉTIQUES INTERACTIVES)
+       ======================================================================== -->
+  <section id="features" class="relative z-10 py-14 sm:py-16 px-4 sm:px-8 max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-solid fa-tower-broadcast text-sm"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)] text-[var(--badge-ok)]">Intégré</span>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold">Azot Host HTTPS</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Publiez un dossier local en HTTPS en un clic. Zéro terminal.</p>
+        </div>
+      </div>
+
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-5 sm:p-6 flex flex-col justify-between gap-5" style="transition-delay: 80ms;">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-regular fa-snowflake text-sm"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)]">74,9 Mo</span>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold">Hibernation extrême</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Détruit les processus inactifs en continu pour préserver votre RAM.</p>
+        </div>
+      </div>
+
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-5 sm:p-6 flex flex-col justify-between gap-5" style="transition-delay: 160ms;">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-solid fa-shield text-sm text-[var(--badge-ok)]"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)] text-[var(--badge-ok)]">AES-256</span>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold">Azot Vault</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Coffre-fort chiffré local avec saisie auto et biométrie.</p>
+        </div>
+      </div>
+
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-5 sm:p-6 flex flex-col justify-between gap-5" style="transition-delay: 240ms;">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-solid fa-table-columns text-sm"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)]">Ctrl+K</span>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold">Vue scindée & Actions</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Deux onglets côte à côte, Tab Tear-Off, PiP et palette clavier.</p>
+        </div>
+      </div>
+
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-5 sm:p-6 flex flex-col justify-between gap-5" style="transition-delay: 320ms;">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-solid fa-puzzle-piece text-sm"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)]">.CRX & Shield</span>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold">Minimaliste & Extensible</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Extensions Chrome, bloqueur natif, thèmes JSON et barre modulable.</p>
+        </div>
+      </div>
+
+      <div class="reveal-up magnetic-card rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] p-5 sm:p-6 flex flex-col justify-between gap-5" style="transition-delay: 400ms;">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] flex items-center justify-center">
+            <i class="fa-solid fa-glasses text-sm"></i>
+          </div>
+          <span class="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-[var(--site-card)] border border-[var(--site-border)]">🇫🇷 0 Télémétrie</span>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold">Souverain & Privé</h3>
+          <p class="text-xs sm:text-sm text-[var(--site-muted)] mt-1.5">Conçu en France. Navigation privée 100 % en RAM, zéro trace disque.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5. ANIMATION FINALE CHORÉGRAPHIÉE AU SCROLL (STYLE ANTHROPIC)
+       ======================================================================== -->
+  <section id="anthropic-finale" class="relative z-10">
+    <div class="finale-sticky px-4 sm:px-5">
+      <div class="finale-halo" id="finale-halo"></div>
+      <div class="finale-pulse-ring" id="finale-pulse"></div>
+
+      <div class="relative z-10 flex flex-col items-center gap-6">
+        <svg id="finale-svg" width="124" height="124" viewBox="0 0 100 100" fill="none">
+          <circle id="finale-ring" class="finale-ring-path" cx="50" cy="50" r="38" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+          <line id="finale-axis" class="finale-axis-path" x1="32" y1="60" x2="68" y2="40" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+          <circle id="finale-n1" class="finale-node" cx="32" cy="60" r="8.5" fill="currentColor"/>
+          <circle id="finale-n2" class="finale-node" cx="68" cy="40" r="8.5" fill="currentColor"/>
+        </svg>
+
+        <div class="flex items-center justify-center gap-3 sm:gap-5 font-display text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight">
+          <span id="finale-w-left" class="finale-word-left">Reprenez</span>
+          <span id="finale-w-right" class="finale-word-right">l'air.</span>
+        </div>
+
+        <div id="finale-cta-box" class="flex flex-col items-center gap-3 pt-4 opacity-0 transition-opacity duration-300">
+          <div id="finale-os-actions" class="flex flex-wrap items-center justify-center gap-3"></div>
+          <span id="finale-os-caption" class="font-mono-code text-xs text-[var(--site-muted)] text-center">Détection OS active</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* ==========================================================================
+       0A. DÉTECTION OS (ORDINATEUR VS TÉLÉPHONE) & AFFICHAGE INTERFACE MOBILE
+       ========================================================================== */
+    const AZOT_URLS = {
+      windowsRelease: 'https://github.com/CeBonVieuxAxel/Azot-Browser/releases/tag/v1.2.0',
+      githubRepo: 'https://github.com/CeBonVieuxAxel/Azot-Browser',
+      changelogs: 'https://cebonvieuxaxel.github.io/azot/changelogs/',
+      iosIpaRoot: './AzotBrowser-1.0.0-iOS.ipa',
+      sideloadlyDownload: 'https://sideloadly.io/#download',
+      appleDevicesWin: 'https://apps.microsoft.com/detail/9NP83LWLPZ9K',
+      itunesWin: 'https://www.apple.com/itunes/',
+      appleManageDevice: 'https://support.apple.com/fr-fr/102287'
+    };
+
+    function detectClientOS() {
+      const ua = navigator.userAgent || '';
+      const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      const maxTouch = navigator.maxTouchPoints || 0;
+
+      if (/iPhone|iPod/i.test(ua) || (/Mac/i.test(platform) && maxTouch > 1) || (/iPad/i.test(ua) && maxTouch > 1)) {
+        return 'ios';
+      }
+      if (/Android/i.test(ua)) {
+        return 'android';
+      }
+      if (/Win/i.test(platform) || /Windows/i.test(ua)) {
+        return 'windows';
+      }
+      if (/Mac/i.test(platform) || /Macintosh|Mac OS X/i.test(ua)) {
+        return 'macos';
+      }
+      if (/Linux|X11/i.test(ua)) {
+        return 'linux';
+      }
+      return window.innerWidth <= 768 ? 'ios' : 'windows';
+    }
+
+    function renderSideloadlyTutorialHTML() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--site-border)] pb-5">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-2 font-mono-code text-xs text-[var(--badge-ok)]">
+                <i class="fa-brands fa-apple"></i>
+                <span>iOS détecté</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold">Installer Azot Browser sur iOS via Sideloadly</h2>
+              <p class="text-xs sm:text-sm text-[var(--site-muted)]">
+                L'archive <code class="font-mono-code text-[var(--site-ink)]">AzotBrowser-1.0.0-iOS.ipa</code> est hébergée à la racine du site (<code class="font-mono-code">/AzotBrowser-1.0.0-iOS.ipa</code>).
+              </p>
+            </div>
+            <a href="${AZOT_URLS.iosIpaRoot}" download="AzotBrowser-1.0.0-iOS.ipa" class="px-5 py-3 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 shrink-0 shadow-lg transition hover:-translate-y-0.5 active:scale-95">
+              <i class="fa-solid fa-download"></i>
+              <span>Télécharger AzotBrowser-1.0.0-iOS.ipa</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-2xl bg-[var(--site-card)] border border-[var(--site-border)] space-y-2">
+              <div class="font-mono-code text-xs font-bold text-[var(--badge-ok)]">ÉTAPE 1 · TÉLÉCHARGER L'IPA</div>
+              <p class="text-[var(--site-muted)] leading-relaxed">
+                Récupérez <strong class="text-[var(--site-ink)]">AzotBrowser-1.0.0-iOS.ipa</strong> directement à la racine :
+                <a href="${AZOT_URLS.iosIpaRoot}" download="AzotBrowser-1.0.0-iOS.ipa" class="underline text-[var(--site-ink)] font-mono-code text-xs break-all">/AzotBrowser-1.0.0-iOS.ipa</a>
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[var(--site-card)] border border-[var(--site-border)] space-y-2">
+              <div class="font-mono-code text-xs font-bold text-[var(--badge-ok)]">ÉTAPE 2 · INSTALLER SIDELOADLY</div>
+              <p class="text-[var(--site-muted)] leading-relaxed">
+                Sur votre PC Windows ou Mac, téléchargez Sideloadly depuis :
+                <a href="${AZOT_URLS.sideloadlyDownload}" target="_blank" rel="noopener noreferrer" class="underline text-[var(--site-ink)] font-mono-code text-xs">sideloadly.io/#download</a>
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[var(--site-card)] border border-[var(--site-border)] space-y-2">
+              <div class="font-mono-code text-xs font-bold text-[var(--badge-ok)]">ÉTAPE 3 · PILOTES APPLE (WINDOWS)</div>
+              <p class="text-[var(--site-muted)] leading-relaxed">
+                Sous Windows, installez <a href="${AZOT_URLS.appleDevicesWin}" target="_blank" rel="noopener noreferrer" class="underline text-[var(--site-ink)]">Appareils Apple</a> ou <a href="${AZOT_URLS.itunesWin}" target="_blank" rel="noopener noreferrer" class="underline text-[var(--site-ink)]">iTunes</a> pour connecter l'iPhone.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[var(--site-card)] border border-[var(--site-border)] space-y-2">
+              <div class="font-mono-code text-xs font-bold text-[var(--badge-ok)]">ÉTAPE 4 · INJECTER & SIGNER L'IPA</div>
+              <p class="text-[var(--site-muted)] leading-relaxed">
+                Branchez l'iPhone, glissez <strong class="text-[var(--site-ink)]">AzotBrowser-1.0.0-iOS.ipa</strong> dans Sideloadly, entrez votre identifiant Apple et cliquez sur <strong class="text-[var(--site-ink)]">Start</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[var(--site-bg)] border border-[var(--site-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div class="space-y-1">
+              <div class="font-mono-code font-bold text-[var(--site-ink)]">ÉTAPE 5 · FAIRE CONFIANCE AU PROFIL SUR IPHONE</div>
+              <p class="text-[var(--site-muted)]">
+                Allez dans <strong class="text-[var(--site-ink)]">Réglages → Général → Gestion de l'appareil</strong> et touchez <strong class="text-[var(--site-ink)]">Fier</strong> (<a href="${AZOT_URLS.appleManageDevice}" target="_blank" rel="noopener noreferrer" class="underline">Guide Apple</a>).
+              </p>
+            </div>
+            <a href="${AZOT_URLS.githubRepo}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] font-mono-code font-bold shrink-0 text-center hover:border-[var(--site-border-strong)]">
+              Repo GitHub
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOtherOSCardHTML(osKey) {
+      const configs = {
+        windows: {
+          icon: 'fa-brands fa-windows',
+          status: 'Disponible officiellement · Azot v1.2 (74,9 Mo)',
+          title: 'Azot Browser v1.2 est prêt pour Windows',
+          desc: 'Votre système Windows est détecté. Téléchargez la release officielle v1.2 avec Hibernation extrême, Azot Vault AES-256 et Azot Host HTTPS.',
+          ctaLabel: 'Télécharger pour Windows',
+          ctaHref: AZOT_URLS.windowsRelease,
+          ctaExternal: true
+        },
+        macos: {
+          icon: 'fa-brands fa-apple',
+          status: 'Bientôt disponible sur macOS · Build iOS IPA disponible',
+          title: 'Azot Browser n’est pas encore disponible en version macOS native',
+          desc: 'Votre système macOS est détecté. La version bureau native n’est pas encore publiée sur macOS, mais vous pouvez suivre le dépôt GitHub ou télécharger l’IPA iOS à la racine.',
+          ctaLabel: 'Voir le dépôt GitHub',
+          ctaHref: AZOT_URLS.githubRepo,
+          ctaExternal: true
+        },
+        linux: {
+          icon: 'fa-brands fa-linux',
+          status: 'Bientôt disponible sur Linux · Sources sur GitHub',
+          title: 'Azot Browser n’est pas encore disponible en binaire Linux officiel',
+          desc: 'Votre système Linux est détecté. Aucun paquet binaire officiel Linux n’est encore distribué ; consultez le dépôt GitHub pour suivre les prochaines versions.',
+          ctaLabel: 'Voir le dépôt GitHub',
+          ctaHref: AZOT_URLS.githubRepo,
+          ctaExternal: true
+        },
+        android: {
+          icon: 'fa-brands fa-android',
+          status: 'Téléphone Android détecté · IPA iOS disponible à la racine',
+          title: 'Azot Browser n’est pas encore disponible sur Android',
+          desc: 'Votre téléphone Android est détecté. L’application mobile packagée à la racine du site est destinée à iOS (AzotBrowser-1.0.0-iOS.ipa).',
+          ctaLabel: 'Suivre sur GitHub',
+          ctaHref: AZOT_URLS.githubRepo,
+          ctaExternal: true
+        }
+      };
+
+      const cfg = configs[osKey] || configs.windows;
+      return `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 font-mono-code text-xs ${osKey === 'windows' ? 'text-[var(--badge-ok)]' : 'text-[var(--site-muted)]'}">
+              <i class="${cfg.icon}"></i>
+              <span>${cfg.status}</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">${cfg.title}</h2>
+            <p class="text-xs sm:text-sm text-[var(--site-muted)] leading-relaxed">${cfg.desc}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <a href="${cfg.ctaHref}" ${cfg.ctaExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-5 py-3 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-xs sm:text-sm flex items-center gap-2.5 shadow-lg transition hover:-translate-y-0.5 active:scale-95">
+              <i class="${cfg.icon}"></i>
+              <span>${cfg.ctaLabel}</span>
+            </a>
+            <a href="${AZOT_URLS.iosIpaRoot}" download="AzotBrowser-1.0.0-iOS.ipa" class="px-4 py-3 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-mono-code text-xs font-bold flex items-center gap-2 transition">
+              <i class="fa-solid fa-file-arrow-down text-[var(--badge-ok)]"></i>
+              <span>IPA iOS</span>
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyOSExperience(selectedMode, showToast = false) {
+      const os = (selectedMode === 'auto' || !selectedMode) ? detectClientOS() : selectedMode;
+      const isPhoneOS = (os === 'ios' || os === 'android');
+
+      const switcher = document.getElementById('os-switcher');
+      if (switcher && selectedMode !== undefined) {
+        switcher.value = selectedMode;
+      }
+
+      // Bascule automatique entre l'UI Desktop Azot et l'UI Téléphone Azot
+      const desktopWrap = document.getElementById('azot-desktop-preview-wrapper');
+      const mobileWrap = document.getElementById('azot-mobile-preview-wrapper');
+      if (desktopWrap && mobileWrap) {
+        if (isPhoneOS) {
+          desktopWrap.classList.add('hidden');
+          mobileWrap.classList.remove('hidden');
+          mobileWrap.classList.add('flex');
+          setTimeout(initMobileSpider, 40);
+        } else {
+          mobileWrap.classList.add('hidden');
+          mobileWrap.classList.remove('flex');
+          desktopWrap.classList.remove('hidden');
+          setTimeout(initPreviewSpider, 40);
+        }
+      }
+
+      const osNames = {
+        windows: 'Windows',
+        ios: 'iOS',
+        macos: 'macOS',
+        linux: 'Linux',
+        android: 'Android'
+      };
+      const osIcons = {
+        windows: 'fa-brands fa-windows',
+        ios: 'fa-brands fa-apple',
+        macos: 'fa-brands fa-apple',
+        linux: 'fa-brands fa-linux',
+        android: 'fa-brands fa-android'
+      };
+
+      const navOsLabel = document.getElementById('nav-os-label');
+      if (navOsLabel) navOsLabel.textContent = osNames[os] || 'OS';
+
+      const heroBadge = document.getElementById('hero-os-badge');
+      if (heroBadge) {
+        if (os === 'windows') {
+          heroBadge.textContent = 'Disponible sur Windows ';
+        } else if (os === 'ios') {
+          heroBadge.textContent = 'iPhone détecté';
+        } else {
+          heroBadge.textContent = `Non disponible sur ${osNames[os]}`;
+        }
+      }
+
+      const heroCta = document.getElementById('hero-os-cta');
+      const headerAction = document.getElementById('header-os-action');
+      const finaleActions = document.getElementById('finale-os-actions');
+      const finaleCaption = document.getElementById('finale-os-caption');
+      const sectionBox = document.getElementById('os-dynamic-section');
+
+      if (os === 'windows') {
+        if (heroCta) {
+          heroCta.innerHTML = `
+            <a href="${AZOT_URLS.windowsRelease}" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-sm inline-flex items-center gap-2.5 shadow-lg transition hover:-translate-y-0.5 active:scale-95 w-fit">
+              <i class="fa-brands fa-windows"></i>
+              <span>Télécharger Azot 1.2 (Windows)</span>
+            </a>
+          `;
+        }
+        if (headerAction) {
+          headerAction.innerHTML = `
+            <a href="${AZOT_URLS.windowsRelease}" target="_blank" rel="noopener noreferrer" class="px-3.5 sm:px-4 py-2 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-xs tracking-wide transition hover:opacity-90 active:scale-95">
+              Télécharger v1.2
+            </a>
+          `;
+        }
+        if (finaleActions) {
+          finaleActions.innerHTML = `
+            <a href="${AZOT_URLS.windowsRelease}" target="_blank" rel="noopener noreferrer" class="px-7 py-4 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-base flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95">
+              <i class="fa-brands fa-windows text-lg"></i>
+              <span>Télécharger Azot v1.2</span>
+            </a>
+            <a href="${AZOT_URLS.changelogs}" class="px-6 py-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-display font-bold text-sm flex items-center gap-2 transition hover:scale-105 active:scale-95">
+              <i class="fa-solid fa-clock-rotate-left text-[var(--badge-ok)]"></i>
+              <span>Voir les Changelogs</span>
+            </a>
+          `;
+        }
+        if (finaleCaption) {
+          finaleCaption.textContent = 'Windows détecté · 64-bit · Gratuit & Sans télémétrie';
+        }
+        if (sectionBox) {
+          sectionBox.innerHTML = renderOtherOSCardHTML('windows');
+        }
+      } else if (os === 'ios') {
+        if (heroCta) {
+          heroCta.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a href="${AZOT_URLS.iosIpaRoot}" download="AzotBrowser-1.0.0-iOS.ipa" class="px-4 sm:px-5 py-3 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2.5 shadow-lg transition hover:-translate-y-0.5 active:scale-95">
+                <i class="fa-brands fa-apple"></i>
+                <span>Télécharger IPA iOS</span>
+              </a>
+              <a href="#os-availability" class="px-4 py-3 rounded-xl bg-[var(--site-surface)] border border-[var(--badge-ok)]/60 text-[var(--badge-ok)] font-mono-code text-xs font-bold inline-flex items-center gap-2 transition hover:bg-[var(--site-card)]">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Tuto Sideloadly</span>
+              </a>
+            </div>
+          `;
+        }
+        if (headerAction) {
+          headerAction.innerHTML = `
+            <a href="${AZOT_URLS.iosIpaRoot}" download="AzotBrowser-1.0.0-iOS.ipa" class="px-3.5 sm:px-4 py-2 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-xs tracking-wide transition hover:opacity-90 active:scale-95">
+              IPA iOS
+            </a>
+          `;
+        }
+        if (finaleActions) {
+          finaleActions.innerHTML = `
+            <a href="${AZOT_URLS.iosIpaRoot}" download="AzotBrowser-1.0.0-iOS.ipa" class="px-6 sm:px-7 py-4 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-sm sm:text-base flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95">
+              <i class="fa-brands fa-apple text-lg"></i>
+              <span>Télécharger AzotBrowser-1.0.0-iOS.ipa</span>
+            </a>
+            <a href="#os-availability" class="px-6 py-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-display font-bold text-sm flex items-center gap-2 transition hover:scale-105 active:scale-95">
+              <i class="fa-solid fa-book-open text-[var(--badge-ok)]"></i>
+              <span>Tutoriel Sideloadly</span>
+            </a>
+          `;
+        }
+        if (finaleCaption) {
+          finaleCaption.textContent = 'iOS détecté · Fichier /AzotBrowser-1.0.0-iOS.ipa · Installation via Sideloadly';
+        }
+        if (sectionBox) {
+          sectionBox.innerHTML = renderSideloadlyTutorialHTML();
+        }
+      } else {
+        const labelMap = { macos: 'macOS', linux: 'Linux', android: 'Android' };
+        const osLabel = labelMap[os] || 'cet OS';
+        if (heroCta) {
+          heroCta.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a href="#os-availability" class="px-4 sm:px-5 py-3 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border-strong)] text-[var(--site-ink)] font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2.5 transition hover:border-[var(--site-accent)]">
+                <i class="${osIcons[os] || 'fa-solid fa-circle-info'} text-[var(--site-muted)]"></i>
+                <span>Non disponible sur ${osLabel}</span>
+              </a>
+              <a href="${AZOT_URLS.githubRepo}" target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-mono-code text-xs font-bold inline-flex items-center gap-2 transition hover:opacity-90">
+                <i class="fa-brands fa-github"></i>
+                <span>GitHub</span>
+              </a>
+            </div>
+          `;
+        }
+        if (headerAction) {
+          headerAction.innerHTML = `
+            <a href="#os-availability" class="px-3 py-2 rounded-xl bg-[var(--site-surface)] border border-[var(--site-border)] font-mono-code text-[11px] sm:text-xs font-bold text-[var(--site-muted)] hover:text-[var(--site-ink)] transition">
+              Indispo (${osLabel})
+            </a>
+          `;
+        }
+        if (finaleActions) {
+          finaleActions.innerHTML = `
+            <a href="${AZOT_URLS.githubRepo}" target="_blank" rel="noopener noreferrer" class="px-7 py-4 rounded-2xl bg-[var(--site-accent)] text-[var(--site-accent-ink)] font-display font-bold text-base flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95">
+              <i class="fa-brands fa-github text-lg"></i>
+              <span>Suivre Azot sur GitHub</span>
+            </a>
+            <a href="#os-availability" class="px-6 py-4 rounded-2xl bg-[var(--site-surface)] border border-[var(--site-border)] hover:border-[var(--site-border-strong)] font-display font-bold text-sm flex items-center gap-2 transition hover:scale-105 active:scale-95">
+              <i class="fa-solid fa-mobile-screen text-[var(--badge-ok)]"></i>
+              <span>Statut ${osLabel}</span>
+            </a>
+          `;
+        }
+        if (finaleCaption) {
+          finaleCaption.textContent = `${osLabel} détecté · Version native non disponible sur ${osLabel}`;
+        }
+        if (sectionBox) {
+          sectionBox.innerHTML = renderOtherOSCardHTML(os);
+        }
+      }
+
+      if (showToast) {
+        notifyPreview(`OS : ${osNames[os] || os}`);
+        notifyMobileToast(`Mode : ${osNames[os] || os}`);
+      }
+    }
+
+    /* ==========================================================================
+       0B. INTERACTIONS SPÉCIFIQUES À L'INTERFACE TÉLÉPHONE AZOT iOS
+       ========================================================================== */
+    const mobWorkspaces = ['Perso', 'Travail', 'Projet'];
+    let mobWorkspaceIdx = 0;
+    let mobTabCount = 1;
+
+    function cycleMobileWorkspace() {
+      mobWorkspaceIdx = (mobWorkspaceIdx + 1) % mobWorkspaces.length;
+      const el = document.getElementById('mob-workspace-label');
+      if (el) el.textContent = mobWorkspaces[mobWorkspaceIdx];
+      notifyMobileToast('Espace : ' + mobWorkspaces[mobWorkspaceIdx]);
+    }
+
+    function selectMobileEngine(btn, engineName) {
+      document.querySelectorAll('.mob-engine-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const input = document.getElementById('mob-center-search');
+      if (input) input.placeholder = `Rechercher avec ${engineName} ou URL...`;
+      notifyMobileToast('Moteur : ' + engineName);
+    }
+
+    function triggerMobileSearch(query) {
+      const q = (query || '').trim();
+      if (!q) return;
+      const c1 = document.getElementById('mob-center-search');
+      const c2 = document.getElementById('mob-bottom-url');
+      if (c1) c1.value = q;
+      if (c2) c2.value = q;
+      notifyMobileToast('Navigation : ' + q);
+    }
+
+    function incrementMobileTabs() {
+      mobTabCount = (mobTabCount % 9) + 1;
+      const el = document.getElementById('mob-tab-count');
+      if (el) el.textContent = mobTabCount;
+      notifyMobileToast(`${mobTabCount} onglet(s) en RAM`);
+    }
+
+    function openMobileOverlay(name) {
+      const home = document.getElementById('mob-main-home');
+      const actions = document.getElementById('mob-overlay-actions');
+      const vault = document.getElementById('mob-overlay-vault');
+      if (!home || !actions || !vault) return;
+
+      home.classList.add('hidden');
+      actions.classList.add('hidden');
+      vault.classList.add('hidden');
+
+      if (name === 'actions') {
+        actions.classList.remove('hidden');
+      } else if (name === 'vault') {
+        vault.classList.remove('hidden');
+      } else {
+        home.classList.remove('hidden');
+      }
+    }
+
+    function notifyMobileToast(text) {
+      const t = document.getElementById('mob-toast');
+      if (!t) return;
+      t.textContent = text;
+      t.style.opacity = '1';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.opacity = '0'; }, 1600);
+    }
+
+    let mobSpiderNodes = [];
+    function initMobileSpider() {
+      const c = document.getElementById('mobile-spider-canvas');
+      if (!c || !c.parentElement) return;
+      c.width = c.parentElement.clientWidth || 372;
+      c.height = c.parentElement.clientHeight || 775;
+      mobSpiderNodes = Array.from({ length: 24 }, () => ({
+        x: Math.random() * c.width,
+        y: 80 + Math.random() * (c.height - 180),
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25
+      }));
+    }
+
+    function loopMobileSpider() {
+      const c = document.getElementById('mobile-spider-canvas');
+      if (c && c.offsetParent !== null) {
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        const rgb = getComputedStyle(document.documentElement).getPropertyValue('--mesh-rgb').trim() || '255, 255, 255';
+
+        // Grille subtile géométrique + constellation comme sur la capture iOS
+        ctx.strokeStyle = `rgba(${rgb}, 0.045)`;
+        ctx.lineWidth = 1;
+        const step = 42;
+        for (let x = 24; x < c.width; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 120);
+          ctx.lineTo(x, c.height - 130);
+          ctx.stroke();
+        }
+        for (let y = 120; y < c.height - 120; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(20, y);
+          ctx.lineTo(c.width - 20, y);
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < mobSpiderNodes.length; i++) {
+          const n = mobSpiderNodes[i];
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < 16 || n.x > c.width - 16) n.vx *= -1;
+          if (n.y < 110 || n.y > c.height - 120) n.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, 0.24)`;
+          ctx.fill();
+
+          for (let j = i + 1; j < mobSpiderNodes.length; j++) {
+            const m = mobSpiderNodes[j];
+            const d = Math.hypot(n.x - m.x, n.y - m.y);
+            if (d < 95) {
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / 95) * 0.14})`;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      requestAnimationFrame(loopMobileSpider);
+    }
+
+    /* ==========================================================================
+       0C. MOTEUR AUDIO AMBIANT GÉNÉRATIF (WEB AUDIO API — ZÉRO FICHIER EXTERNE)
+       ========================================================================== */
+    let audioCtx = null;
+    let masterGain = null;
+    let ambientTimer = null;
+    let isAmbientPlaying = false;
+
+    function startAmbientEngine() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(460, audioCtx.currentTime);
+
+        filter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        const baseFreqs = [65.41, 130.81, 196.00, 233.08, 293.66];
+        baseFreqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+          osc.detune.setValueAtTime((idx - 2) * 4, audioCtx.currentTime);
+          oscGain.gain.setValueAtTime(0.055 / (idx + 1), audioCtx.currentTime);
+
+          osc.connect(oscGain);
+          oscGain.connect(filter);
+          osc.start();
+        });
+
+        const notes = [392.00, 466.16, 523.25, 587.33, 698.46, 783.99];
+        ambientTimer = setInterval(() => {
+          if (!isAmbientPlaying || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          const bell = audioCtx.createOscillator();
+          const bellGain = audioCtx.createGain();
+          bell.type = 'sine';
+          bell.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], now);
+          bellGain.gain.setValueAtTime(0.0001, now);
+          bellGain.gain.exponentialRampToValueAtTime(0.022, now + 0.6);
+          bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+          bell.connect(bellGain);
+          bellGain.connect(masterGain);
+          bell.start(now);
+          bell.stop(now + 3.5);
+        }, 3200);
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      masterGain.gain.exponentialRampToValueAtTime(0.32, audioCtx.currentTime + 1.2);
+      isAmbientPlaying = true;
+      updateAmbientUI(true);
+    }
+
+    function stopAmbientEngine() {
+      if (audioCtx && masterGain) {
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+      }
+      isAmbientPlaying = false;
+      updateAmbientUI(false);
+    }
+
+    function toggleAmbientMusic() {
+      if (isAmbientPlaying) {
+        stopAmbientEngine();
+        notifyPreview('Ambiance coupée');
+        notifyMobileToast('Ambient Synth Azot en pause');
+      } else {
+        startAmbientEngine();
+        notifyPreview('Ambiance Azot active');
+        notifyMobileToast('Ambient Synth Azot en lecture');
+      }
+    }
+
+    function updateAmbientUI(playing) {
+      const btn = document.getElementById('ambient-audio-btn');
+      const label = document.getElementById('ambient-audio-label');
+      const previewIcon = document.getElementById('preview-music-icon');
+      const mobWaveBox = document.getElementById('mob-wave-box');
+      const mobAudioIcon = document.getElementById('mob-audio-icon');
+      const mobAudioSub = document.getElementById('mob-audio-subtitle');
+
+      if (btn) btn.classList.toggle('audio-playing', playing);
+      if (label) {
+        label.textContent = playing ? 'Ambiance : On' : 'Ambiance : Off';
+        label.style.color = playing ? 'var(--badge-ok)' : 'var(--site-muted)';
+      }
+      if (previewIcon) {
+        previewIcon.style.color = playing ? 'var(--badge-ok)' : '';
+      }
+      if (mobWaveBox) mobWaveBox.classList.toggle('mob-audio-active', playing);
+      if (mobAudioIcon) {
+        mobAudioIcon.className = playing ? 'fa-solid fa-pause text-xs' : 'fa-solid fa-play text-xs';
+      }
+      if (mobAudioSub) {
+        mobAudioSub.textContent = playing ? "En lecture sur l'accueil" : 'Appuyez pour lancer';
+      }
+    }
+
+    let autoStartedAudio = false;
+    function unlockAudioOnFirstGesture() {
+      if (autoStartedAudio) return;
+      autoStartedAudio = true;
+      startAmbientEngine();
+      window.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
+      window.removeEventListener('keydown', unlockAudioOnFirstGesture);
+    }
+    window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true });
+    window.addEventListener('keydown', unlockAudioOnFirstGesture, { once: true });
+
+    setTimeout(() => {
+      const intro = document.getElementById('anthropic-intro');
+      if (intro) intro.remove();
+    }, 2600);
+
+    /* ==========================================================================
+       1. CONSTELLATION GLOBALE RÉACTIVE AU CURSEUR ET AU SCROLL
+       ========================================================================== */
+    let scrollVelocity = 0;
+    let lastScrollY = window.scrollY;
+    const globalMouse = { x: -999, y: -999 };
+    let globalNodes = [];
+
+    function initGlobalConstellation() {
+      const c = document.getElementById('global-constellation');
+      if (!c) return;
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const count = Math.min(55, Math.floor((c.width * c.height) / 28000));
+      globalNodes = Array.from({ length: count }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25
+      }));
+    }
+
+    function loopGlobalConstellation() {
+      const c = document.getElementById('global-constellation');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const rgb = getComputedStyle(document.documentElement).getPropertyValue('--mesh-rgb').trim() || '255, 255, 255';
+
+      scrollVelocity *= 0.9;
+
+      for (let i = 0; i < globalNodes.length; i++) {
+        const n = globalNodes[i];
+        n.x += n.vx;
+        n.y += n.vy - scrollVelocity * 0.18;
+        if (n.x < 0) n.x = c.width;
+        if (n.x > c.width) n.x = 0;
+        if (n.y < 0) n.y = c.height;
+        if (n.y > c.height) n.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1.3, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb}, 0.28)`;
+        ctx.fill();
+
+        for (let j = i + 1; j < globalNodes.length; j++) {
+          const m = globalNodes[j];
+          const d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 140) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / 140) * 0.12})`;
+            ctx.stroke();
+          }
+        }
+
+        const md = Math.hypot(n.x - globalMouse.x, n.y - globalMouse.y);
+        if (md < 170) {
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(globalMouse.x, globalMouse.y);
+          ctx.strokeStyle = `rgba(${rgb}, ${(1 - md / 170) * 0.3})`;
+          ctx.stroke();
+        }
+      }
+      requestAnimationFrame(loopGlobalConstellation);
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      globalMouse.x = e.clientX;
+      globalMouse.y = e.clientY;
+    }, { passive: true });
+
+    /* ==========================================================================
+       2. SYNCHRONISATION THÈME (PREVIEW DESKTOP & MOBILE -> SITE ENTIER)
+       ========================================================================== */
+    function syncTheme(themeName) {
+      document.documentElement.setAttribute('data-theme', themeName);
+      ['obsidian', 'paper', 'cobalt'].forEach(t => {
+        const btn = document.getElementById('mob-theme-' + t);
+        if (btn) btn.classList.toggle('active', t === themeName);
+      });
+      notifyPreview('Thème : ' + themeName.toUpperCase());
+      notifyMobileToast('Thème : ' + themeName.toUpperCase());
+    }
+
+    function notifyPreview(text) {
+      const toast = document.getElementById('preview-toast');
+      if (!toast) return;
+      toast.textContent = text;
+      toast.style.opacity = '1';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 1600);
+    }
+
+    /* ==========================================================================
+       3. EFFET 3D TILT + PARALLAXE SCROLL SUR LA FENÊTRE AZOT DESKTOP
+       ========================================================================== */
+    let isFlatMode = false;
+    let isHovering3D = false;
+    const stage3D = document.getElementById('azot-3d-stage');
+    const card3D = document.getElementById('azot-3d-card');
+    const sheen = document.getElementById('specular-sheen');
+
+    function toggle3DFlat() {
+      isFlatMode = !isFlatMode;
+      const label = document.getElementById('toggle-3d-label');
+      if (isFlatMode) {
+        card3D.classList.add('flat-mode');
+        if (label) label.textContent = 'Plat';
+      } else {
+        card3D.classList.remove('flat-mode');
+        card3D.style.transform = 'rotateY(-8deg) rotateX(3.5deg)';
+        if (label) label.textContent = '3D';
+      }
+    }
+
+    if (stage3D && card3D) {
+      stage3D.addEventListener('mouseenter', () => { isHovering3D = true; });
+      stage3D.addEventListener('mousemove', (e) => {
+        if (isFlatMode) return;
+        const rect = stage3D.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = (e.clientY - rect.top) / rect.height;
+        const rotY = (nx - 0.5) * 20;
+        const rotX = (0.5 - ny) * 14;
+        card3D.style.transform = `rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+        if (sheen) {
+          sheen.style.setProperty('--mx', `${Math.round(nx * 100)}%`);
+          sheen.style.setProperty('--my', `${Math.round(ny * 100)}%`);
+        }
+      });
+
+      stage3D.addEventListener('mouseleave', () => {
+        isHovering3D = false;
+        if (isFlatMode) return;
+        card3D.style.transform = 'rotateY(-8deg) rotateX(3.5deg)';
+      });
+    }
+
+    /* ==========================================================================
+       4. INTERACTIONS EN DIRECT DANS LA PREVIEW AZOT DESKTOP
+       ========================================================================== */
+    let previewHibernation = true;
+    let previewRam = 74.9;
+    let shieldCount = 279;
+    const workspaces = ['Perso', 'Travail', 'Projet'];
+    let workspaceIdx = 0;
+
+    function cycleWorkspace() {
+      workspaceIdx = (workspaceIdx + 1) % workspaces.length;
+      document.getElementById('preview-workspace-label').textContent = workspaces[workspaceIdx];
+      notifyPreview('Espace : ' + workspaces[workspaceIdx]);
+    }
+
+    function openPreviewPanel(name) {
+      ['home', 'vault', 'split', 'palette', 'host', 'settings', 'extensions', 'history'].forEach(p => {
+        const el = document.getElementById('preview-pane-' + p);
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      const target = document.getElementById('preview-pane-' + name);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.add('flex');
+      }
+    }
+
+    function addPreviewTab(isPrivate) {
+      const list = document.getElementById('preview-tabs-list');
+      if (!list) return;
+      const item = document.createElement('div');
+      item.className = 'azot-tab-pill azot-tab-inactive';
+      item.innerHTML = `
+        <div class="flex items-center gap-1.5 truncate">
+          <i class="fa-solid ${isPrivate ? 'fa-glasses text-[var(--badge-ok)]' : 'fa-globe'} text-[10px]"></i>
+          <span class="truncate">${isPrivate ? 'Privé (RAM)' : 'Nouvel onglet'}</span>
+        </div>
+        <span onclick="this.parentElement.remove()" class="hover:text-red-400 text-xs">×</span>
+      `;
+      list.appendChild(item);
+      if (!previewHibernation) {
+        previewRam = Math.min(240, previewRam + 28);
+        document.getElementById('preview-ram-val').textContent = previewRam.toFixed(1).replace('.', ',');
+      }
+      notifyPreview(isPrivate ? 'Onglet Privé (100% RAM)' : 'Nouvel onglet');
+    }
+
+    function togglePreviewHibernation() {
+      previewHibernation = !previewHibernation;
+      const ramEl = document.getElementById('preview-ram-val');
+      if (previewHibernation) {
+        previewRam = 74.9;
+        notifyPreview('Hibernation extrême : 74,9 Mo');
+      } else {
+        previewRam = 149.1;
+        notifyPreview('Mode standard : 149,1 Mo');
+      }
+      ramEl.textContent = previewRam.toFixed(1).replace('.', ',');
+      ramPoints.push(previewRam);
+      if (ramPoints.length > 28) ramPoints.shift();
+    }
+
+    function incrementShield() {
+      shieldCount += 3;
+      document.getElementById('preview-shield-count').textContent = shieldCount;
+      notifyPreview('Trackers bloqués : ' + shieldCount);
+    }
+
+    function syncSearch(val) {
+      document.getElementById('preview-omnibox').value = val;
+      document.getElementById('preview-center-search').value = val;
+      openPreviewPanel('home');
+      notifyPreview('Recherche : ' + val);
+    }
+
+    let previewHostActive = false;
+    function togglePreviewHost() {
+      previewHostActive = !previewHostActive;
+      const urlEl = document.getElementById('preview-host-url');
+      const flowEl = document.getElementById('preview-host-flow');
+      const btn = document.getElementById('preview-host-btn');
+      if (previewHostActive) {
+        urlEl.textContent = 'https://azot-' + Math.floor(1000 + Math.random() * 9000) + '.trycloudflare.com';
+        urlEl.style.color = 'var(--badge-ok)';
+        flowEl.classList.remove('hidden');
+        btn.textContent = 'Arrêter';
+        notifyPreview('Tunnel HTTPS actif');
+      } else {
+        urlEl.textContent = '—';
+        urlEl.style.color = 'var(--site-muted)';
+        flowEl.classList.add('hidden');
+        btn.textContent = 'Déployer';
+      }
+    }
+
+    /* ==========================================================================
+       5. GRAPHE RAM & TOILE DE CONSTELLATION DANS LA PREVIEW DESKTOP
+       ========================================================================== */
+    const ramPoints = Array.from({ length: 28 }, (_, i) => (i < 10 ? 158 : 74.9));
+
+    function drawPreviewRam() {
+      const c = document.getElementById('preview-ram-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const ok = getComputedStyle(document.documentElement).getPropertyValue('--badge-ok').trim() || '#10b981';
+      const border = getComputedStyle(document.documentElement).getPropertyValue('--site-border').trim() || '#20202a';
+
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      [0.33, 0.66].forEach(r => {
+        ctx.beginPath();
+        ctx.moveTo(0, h * r);
+        ctx.lineTo(w, h * r);
+        ctx.stroke();
+      });
+      [0.25, 0.5, 0.75].forEach(r => {
+        ctx.beginPath();
+        ctx.moveTo(w * r, 0);
+        ctx.lineTo(w * r, h);
+        ctx.stroke();
+      });
+
+      const stepX = w / (ramPoints.length - 1);
+      const pts = ramPoints.map((v, i) => {
+        const norm = Math.max(0.12, Math.min(0.92, (v - 50) / 160));
+        return { x: i * stepX, y: h - 3 - norm * (h - 6) };
+      });
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, ok + '55');
+      grad.addColorStop(1, ok + '00');
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, h);
+      pts.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(pts[pts.length - 1].x, h);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      pts.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.strokeStyle = ok;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      const last = pts[pts.length - 1];
+      ctx.beginPath();
+      ctx.arc(last.x - 2, last.y, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = ok;
+      ctx.fill();
+
+      requestAnimationFrame(drawPreviewRam);
+    }
+
+    setInterval(() => {
+      const jitter = (Math.random() - 0.5) * 1.4;
+      const val = Math.max(68, previewRam + jitter);
+      ramPoints.push(val);
+      if (ramPoints.length > 28) ramPoints.shift();
+      const el = document.getElementById('preview-ram-val');
+      if (el) el.textContent = val.toFixed(1).replace('.', ',');
+    }, 1200);
+
+    let spiderNodes = [];
+    const spiderMouse = { x: -999, y: -999 };
+
+    function initPreviewSpider() {
+      const c = document.getElementById('preview-spider-canvas');
+      if (!c || !c.parentElement) return;
+      c.width = c.parentElement.clientWidth || 460;
+      c.height = c.parentElement.clientHeight || 480;
+      spiderNodes = Array.from({ length: 28 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35
+      }));
+
+      c.addEventListener('mousemove', (e) => {
+        const r = c.getBoundingClientRect();
+        spiderMouse.x = e.clientX - r.left;
+        spiderMouse.y = e.clientY - r.top;
+      });
+      c.addEventListener('mouseleave', () => {
+        spiderMouse.x = -999;
+        spiderMouse.y = -999;
+      });
+    }
+
+    function pulsePreviewSpider() {
+      spiderNodes.forEach(n => {
+        n.vx *= 2.4;
+        n.vy *= 2.4;
+        setTimeout(() => { n.vx *= 0.42; n.vy *= 0.42; }, 500);
+      });
+      notifyPreview('Toile réactive');
+    }
+
+    function loopPreviewSpider() {
+      const c = document.getElementById('preview-spider-canvas');
+      if (c && c.offsetParent !== null) {
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        const rgb = getComputedStyle(document.documentElement).getPropertyValue('--mesh-rgb').trim() || '255, 255, 255';
+
+        for (let i = 0; i < spiderNodes.length; i++) {
+          const n = spiderNodes[i];
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < 0 || n.x > c.width) n.vx *= -1;
+          if (n.y < 0 || n.y > c.height) n.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 1.6, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, 0.45)`;
+          ctx.fill();
+
+          for (let j = i + 1; j < spiderNodes.length; j++) {
+            const m = spiderNodes[j];
+            const d = Math.hypot(n.x - m.x, n.y - m.y);
+            if (d < 120) {
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / 120) * 0.22})`;
+              ctx.stroke();
+            }
+          }
+
+          const md = Math.hypot(n.x - spiderMouse.x, n.y - spiderMouse.y);
+          if (md < 135) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(spiderMouse.x, spiderMouse.y);
+            ctx.strokeStyle = `rgba(${rgb}, ${(1 - md / 135) * 0.48})`;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(loopPreviewSpider);
+    }
+
+    /* ==========================================================================
+       6. CARTES MAGNÉTIQUES INTERACTIVES
+       ========================================================================== */
+    document.querySelectorAll('.magnetic-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        if (window.innerWidth < 1024) return;
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        card.style.setProperty('--cx', `${x}px`);
+        card.style.setProperty('--cy', `${y}px`);
+        const rx = ((y / r.height) - 0.5) * -5;
+        const ry = ((x / r.width) - 0.5) * 5;
+        card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    /* ==========================================================================
+       7. BENCHMARK RAM INTERACTIF & COMPTEURS ANIMÉS
+       ========================================================================== */
+    function animateRamCounters(container) {
+      container.querySelectorAll('.ram-counter').forEach(el => {
+        if (el.dataset.animated) return;
+        el.dataset.animated = '1';
+        const target = parseFloat(el.dataset.val);
+        const start = performance.now();
+        const dur = 1100;
+        function step(now) {
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 3);
+          const cur = (target * ease).toFixed(1).replace('.', ',');
+          el.textContent = (target >= 1000 && t >= 1 ? '1 118,5' : cur) + ' Mo';
+          if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    function setBenchMode(mode) {
+      const btnHib = document.getElementById('bench-mode-hib');
+      const btnIdle = document.getElementById('bench-mode-idle');
+      const barAzot = document.getElementById('bar-azot');
+      const valAzot = document.getElementById('bench-azot-val');
+
+      if (mode === 'hibernation') {
+        btnHib.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold bg-[var(--site-accent)] text-[var(--site-accent-ink)] transition cursor-pointer';
+        btnIdle.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold text-[var(--site-muted)] transition cursor-pointer';
+        barAzot.style.width = '7.2%';
+        valAzot.textContent = '74,9 Mo';
+      } else {
+        btnIdle.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold bg-[var(--site-accent)] text-[var(--site-accent-ink)] transition cursor-pointer';
+        btnHib.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold text-[var(--site-muted)] transition cursor-pointer';
+        barAzot.style.width = '13.5%';
+        valAzot.textContent = '149,1 Mo';
+      }
+    }
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          entry.target.querySelectorAll('.ram-bar-fill').forEach(bar => {
+            bar.style.width = bar.dataset.target + '%';
+          });
+          animateRamCounters(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+
+    document.querySelectorAll('.reveal-up').forEach(el => revealObserver.observe(el));
+
+    /* ==========================================================================
+       8. MOTEUR CENTRAL DE SCROLL (BARRE + PARALLAXE HERO + STICKY + FINALE)
+       ========================================================================== */
+    const stickyStages = [
+      {
+        tag: '01 · AZOT VAULT',
+        html: `
+          <div class="font-display text-2xl sm:text-3xl font-bold">Mots de passe chiffrés en local.</div>
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-6 font-mono-code text-[11px] sm:text-xs text-center">
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">AES-256-GCM</div>
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Bulle Autofill</div>
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Face ID / Hello</div>
+          </div>`
+      },
+      {
+        tag: '02 · HIBERNATION EXTRÊME',
+        html: `
+          <div class="font-display text-2xl sm:text-3xl font-bold text-[var(--badge-ok)]">74,9 Mo au repos.</div>
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-6 font-mono-code text-[11px] sm:text-xs text-center">
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">6 processus</div>
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Décharge auto</div>
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Reprise 0 ms</div>
+          </div>`
+      },
+      {
+        tag: '03 · VUE SCINDÉE & CTRL+K',
+        html: `
+          <div class="font-display text-2xl sm:text-3xl font-bold">Deux onglets. Zéro friction.</div>
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-6 font-mono-code text-[11px] sm:text-xs text-center">
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Split View</div>
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Tab Tear-Off</div>
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Thèmes JSON</div>
+          </div>`
+      },
+      {
+        tag: '04 · AZOT HOST HTTPS',
+        html: `
+          <div class="font-display text-2xl sm:text-3xl font-bold">Un dossier en ligne en 1 clic.</div>
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-6 font-mono-code text-[11px] sm:text-xs text-center">
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Tunnel HTTPS</div>
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">Zéro terminal</div>
+            <div class="p-3 sm:p-3.5 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)]">URL publique</div>
+          </div>`
+      }
+    ];
+    let currentStickyIdx = -1;
+
+    function updateScrollEffects() {
+      const sy = window.scrollY;
+      scrollVelocity = sy - lastScrollY;
+      lastScrollY = sy;
+
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const bar = document.getElementById('scroll-progress-bar');
+      if (bar && docHeight > 0) {
+        bar.style.width = `${Math.min(100, Math.max(0, (sy / docHeight) * 100)).toFixed(2)}%`;
+      }
+
+      const heroLeft = document.getElementById('hero-left-col');
+      if (heroLeft && window.innerWidth >= 1024 && sy < 700) {
+        heroLeft.style.transform = `translateY(${(sy * 0.14).toFixed(1)}px)`;
+        heroLeft.style.opacity = Math.max(0.15, 1 - sy / 680).toFixed(2);
+      } else if (heroLeft && window.innerWidth < 1024) {
+        heroLeft.style.transform = '';
+        heroLeft.style.opacity = '1';
+      }
+
+      if (card3D && !isFlatMode && !isHovering3D && sy < 700) {
+        const ratio = Math.min(1, sy / 450);
+        const rY = -8 * (1 - ratio);
+        const rX = 3.5 * (1 - ratio);
+        card3D.style.transform = `rotateY(${rY.toFixed(2)}deg) rotateX(${rX.toFixed(2)}deg) translateY(${(sy * -0.06).toFixed(1)}px)`;
+      }
+
+      const stickySec = document.getElementById('sticky-showcase');
+      if (stickySec && window.innerWidth >= 1024) {
+        const sRect = stickySec.getBoundingClientRect();
+        const sScrollable = stickySec.offsetHeight - window.innerHeight;
+        if (sScrollable > 0) {
+          const sp = Math.max(0, Math.min(0.999, -sRect.top / sScrollable));
+          const idx = Math.floor(sp * 4);
+          const subBar = document.getElementById('sticky-sub-progress');
+          if (subBar) subBar.style.width = `${((sp * 100)).toFixed(1)}%`;
+
+          if (idx !== currentStickyIdx) {
+            currentStickyIdx = idx;
+            for (let i = 0; i < 4; i++) {
+              const pill = document.getElementById('stage-pill-' + i);
+              if (pill) pill.classList.toggle('active', i === idx);
+            }
+            const tagEl = document.getElementById('sticky-vis-tag');
+            const contentEl = document.getElementById('sticky-vis-content');
+            const boxEl = document.getElementById('sticky-visual-box');
+            if (tagEl && contentEl && stickyStages[idx]) {
+              tagEl.textContent = stickyStages[idx].tag;
+              contentEl.innerHTML = stickyStages[idx].html;
+              if (boxEl) {
+                boxEl.style.transform = 'scale(0.985)';
+                setTimeout(() => { boxEl.style.transform = 'scale(1)'; }, 140);
+              }
+            }
+          }
+        }
+      }
+
+      const section = document.getElementById('anthropic-finale');
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      const scrollable = section.offsetHeight - window.innerHeight;
+      if (scrollable <= 0) return;
+
+      const raw = -rect.top / scrollable;
+      const p = Math.max(0, Math.min(1, raw));
+
+      const ringP = Math.min(1, p / 0.55);
+      const ring = document.getElementById('finale-ring');
+      if (ring) {
+        ring.style.strokeDashoffset = (290 * (1 - ringP)).toFixed(1);
+        ring.style.transform = `rotate(${(-110 + ringP * 110).toFixed(1)}deg)`;
+      }
+
+      const axisP = Math.max(0, Math.min(1, (p - 0.25) / 0.4));
+      const axis = document.getElementById('finale-axis');
+      if (axis) axis.style.strokeDashoffset = (56 * (1 - axisP)).toFixed(1);
+
+      const nodeP = Math.max(0, Math.min(1, (p - 0.45) / 0.3));
+      const n1 = document.getElementById('finale-n1');
+      const n2 = document.getElementById('finale-n2');
+      if (n1) n1.style.transform = `scale(${nodeP.toFixed(2)})`;
+      if (n2) n2.style.transform = `scale(${Math.max(0, Math.min(1, (p - 0.52) / 0.28)).toFixed(2)})`;
+
+      const textP = Math.max(0, Math.min(1, (p - 0.4) / 0.45));
+      const wL = document.getElementById('finale-w-left');
+      const wR = document.getElementById('finale-w-right');
+      if (wL) {
+        wL.style.transform = `translateX(${(-75 * (1 - textP)).toFixed(1)}px)`;
+        wL.style.opacity = textP.toFixed(2);
+      }
+      if (wR) {
+        wR.style.transform = `translateX(${(75 * (1 - textP)).toFixed(1)}px)`;
+        wR.style.opacity = textP.toFixed(2);
+      }
+
+      const halo = document.getElementById('finale-halo');
+      if (halo) {
+        halo.style.transform = `scale(${(0.5 + p * 0.8).toFixed(2)})`;
+        halo.style.opacity = (0.15 + p * 0.85).toFixed(2);
+      }
+
+      const pulse = document.getElementById('finale-pulse');
+      if (pulse) {
+        const pulseP = Math.max(0, (p - 0.65) / 0.35);
+        pulse.style.transform = `scale(${(0.8 + pulseP * 2.2).toFixed(2)})`;
+        pulse.style.opacity = (pulseP > 0 ? (1 - pulseP) * 0.55 : 0).toFixed(2);
+      }
+
+      const cta = document.getElementById('finale-cta-box');
+      if (cta) {
+        cta.style.opacity = p > 0.76 ? '1' : '0';
+        cta.style.pointerEvents = p > 0.76 ? 'auto' : 'none';
+      }
+    }
+
+    window.addEventListener('scroll', updateScrollEffects, { passive: true });
+    window.addEventListener('resize', () => {
+      initGlobalConstellation();
+      initPreviewSpider();
+      initMobileSpider();
+      updateScrollEffects();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyOSExperience('auto', false);
+      initGlobalConstellation();
+      loopGlobalConstellation();
+      initPreviewSpider();
+      loopPreviewSpider();
+      initMobileSpider();
+      loopMobileSpider();
+      drawPreviewRam();
+      updateScrollEffects();
+    });
+  </script>
+</body>
+</html>

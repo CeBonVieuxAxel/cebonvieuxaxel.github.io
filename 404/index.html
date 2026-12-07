@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="fr" data-theme="obsidian">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>404 — Page introuvable</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="obsidian"] {
+      --site-bg: #050507;
+      --site-surface: #0b0b0f;
+      --site-card: #111116;
+      --site-border: #20202a;
+      --site-border-strong: #3c3c4e;
+      --site-ink: #fafafa;
+      --site-muted: #8a8a9c;
+      --site-accent: #ffffff;
+      --site-accent-ink: #050507;
+      --badge-ok: #10b981;
+      --mesh-rgb: 255, 255, 255;
+      --glow-color: rgba(255, 255, 255, 0.14);
+      color-scheme: dark;
+    }
+
+    [data-theme="cobalt"] {
+      --site-bg: #050a17;
+      --site-surface: #0b132b;
+      --site-card: #101c3d;
+      --site-border: #1d2f5e;
+      --site-border-strong: #3b5998;
+      --site-ink: #f0f5ff;
+      --site-muted: #8da2d4;
+      --site-accent: #38bdf8;
+      --site-accent-ink: #050a17;
+      --badge-ok: #34d399;
+      --mesh-rgb: 56, 189, 248;
+      --glow-color: rgba(56, 189, 248, 0.18);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--site-bg);
+      color: var(--site-ink);
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    body {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100svh;
+    }
+
+    canvas#constellation {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    canvas#scene3d {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: manipulation;
+    }
+
+    #plush-a11y {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -52%);
+      width: min(260px, 55vw, 38svh);
+      height: min(300px, 60vw, 44svh);
+      background: transparent;
+      border: 0;
+      border-radius: 24px;
+      cursor: pointer;
+      z-index: 4;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    #plush-a11y:focus-visible {
+      outline: 2px solid var(--badge-ok);
+      outline-offset: 6px;
+    }
+
+    #plush-a11y:disabled {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* --- TOPBAR --- */
+    .topbar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 8px max(20px, env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .topbar > * { pointer-events: auto; }
+
+    .code-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--site-surface);
+      border: 1px solid var(--site-border);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--site-ink);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--badge-ok);
+      box-shadow: 0 0 8px var(--badge-ok);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill-control {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--site-ink);
+      background: var(--site-surface);
+      border: 1px solid var(--site-border);
+      border-radius: 10px;
+      padding: 7px 13px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .pill-control:hover {
+      border-color: var(--site-border-strong);
+      transform: translateY(-1px);
+    }
+
+    .pill-control:active { transform: scale(0.97); }
+
+    select.pill-control {
+      appearance: none;
+      padding-right: 28px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%238a8a9c' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 6l3.5 4 3.5-4z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      max-width: min(52vw, 220px);
+      text-overflow: ellipsis;
+    }
+
+    /* --- EN-TÊTE 404 --- */
+    .hero-header {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      padding-top: 6px;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--badge-ok);
+      margin-bottom: 4px;
+    }
+
+    .hero-404 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(44px, 7vw, 68px);
+      line-height: 1;
+      margin: 0;
+      color: var(--site-ink);
+      letter-spacing: -0.03em;
+      user-select: none;
+    }
+
+    .hero-404 span { color: var(--badge-ok); }
+
+    /* --- DOCK INFÉRIEUR --- */
+    .bottom-dock {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px max(24px, calc(14px + env(safe-area-inset-bottom)));
+      pointer-events: none;
+    }
+
+    .bottom-dock > * { pointer-events: auto; }
+
+    .message-card {
+      background: var(--site-surface);
+      border: 1px solid var(--site-border);
+      border-radius: 14px;
+      padding: 10px 18px;
+      max-width: min(92vw, 52ch);
+      text-align: center;
+    }
+
+    .message {
+      margin: 0;
+      color: var(--site-muted);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .links {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-azot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      border: 1px solid var(--site-border);
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--site-accent);
+      color: var(--site-accent-ink);
+      border-color: var(--site-accent);
+    }
+
+    .btn-secondary {
+      background: var(--site-surface);
+      color: var(--site-ink);
+    }
+
+    .btn-azot:hover {
+      transform: translateY(-2px);
+      border-color: var(--site-border-strong);
+    }
+
+    .btn-azot:active { transform: scale(0.97); }
+
+    #status {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      background: var(--site-card);
+      border: 1px solid var(--site-border-strong);
+      padding: 6px 14px;
+      border-radius: 10px;
+      color: var(--site-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      margin: 0;
+    }
+
+    #status:empty { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="constellation" aria-hidden="true"></canvas>
+  <canvas id="scene3d" aria-hidden="true"></canvas>
+
+  <button id="plush-a11y" aria-label="Presser Bambietta Basterbine pour faire pouic"></button>
+
+  <header class="topbar">
+    <div class="code-tag">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>HTTP 404</span>
+    </div>
+
+    <div class="nav-controls">
+      <button type="button" id="themeToggle" class="pill-control">Cobalt</button>
+      <select id="picker" class="pill-control" aria-label="Choisir une peluche">
+        <option value="assets/peluches/Bambietta Basterbine.png">Bambietta Basterbine</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="hero-header">
+    <span class="eyebrow">Introuvable</span>
+    <h1 class="hero-404">Erreur <span>404</span></h1>
+  </main>
+
+  <footer class="bottom-dock">
+    <div class="message-card">
+      <p class="message">Uh oh... Je crois tu t'es perdu... Bon... voici une peluche</p>
+    </div>
+    <div class="links">
+      <a href="/portfolio/" class="btn-azot btn-secondary">Portfolio</a>
+      <a href="/undercover/" class="btn-azot btn-secondary">Undercover</a>
+      <a href="/azot/" class="btn-azot btn-primary">Azot</a>
+    </div>
+  </footer>
+
+  <p id="status" role="status"></p>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const LIMIT = 8, WINDOW_MS = 2000, RESPAWN_MS = 5000;
+    const DEFAULT = 'assets/peluches/Bambietta Basterbine.png';
+
+    const canvas = document.querySelector('#scene3d');
+    const plushBtn = document.querySelector('#plush-a11y');
+    const picker = document.querySelector('#picker');
+    const status = document.querySelector('#status');
+    const themeToggle = document.querySelector('#themeToggle');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+    /* --- THÈME AZOT --- */
+    themeToggle.addEventListener('click', () => {
+      const root = document.documentElement;
+      const isCobalt = root.getAttribute('data-theme') === 'cobalt';
+      root.setAttribute('data-theme', isCobalt ? 'obsidian' : 'cobalt');
+      themeToggle.textContent = isCobalt ? 'Cobalt' : 'Obsidian';
+    });
+
+    /* --- CONSTELLATION DE FOND STYLE AZOT --- */
+    const cCanvas = document.querySelector('#constellation');
+    const cCtx = cCanvas.getContext('2d');
+    let stars = [];
+    const mouseScreen = { x: -9999, y: -9999 };
+
+    function initStars() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+      const count = Math.min(60, Math.floor((cCanvas.width * cCanvas.height) / 22000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * cCanvas.width,
+        y: Math.random() * cCanvas.height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: 1.3 + Math.random() * 1.1
+      }));
+    }
+    initStars();
+
+    /* --- AUDIO --- */
+    const pools = Object.fromEntries(
+      ['squeak', 'boom', 'pop'].map(name => [
+        name,
+        Array.from({ length: name === 'squeak' ? 8 : 2 }, () => {
+          const a = new Audio('assets/' + name + '.wav');
+          a.preload = 'auto';
+          a.volume = name === 'boom' ? 0.55 : 0.7;
+          return a;
+        })
+      ])
+    );
+    const indices = { squeak: 0, boom: 0, pop: 0 };
+    function sound(name) {
+      const pool = pools[name];
+      const a = pool[indices[name]++ % pool.length];
+      a.currentTime = 0;
+      a.play().catch(() => {});
+    }
+
+    /* --- SCÈNE 3D --- */
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.2, 7.4);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.4));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    keyLight.position.set(3, 5, 6);
+    scene.add(keyLight);
+
+    const vfxLight = new THREE.PointLight(0x10b981, 1.8, 16);
+    vfxLight.position.set(0, 0.5, 3.2);
+    scene.add(vfxLight);
+
+    /* Peluche 3D */
+    const plushRoot = new THREE.Group();
+    plushRoot.position.set(0, -0.22, 0);
+    scene.add(plushRoot);
+
+    const FLOOR_Y = -1.42;
+    const pedestalRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.62, 0.86, 48),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.4 })
+    );
+    pedestalRing.rotation.x = -Math.PI / 2;
+    pedestalRing.position.set(0, FLOOR_Y, 0);
+    scene.add(pedestalRing);
+
+    const floorShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.82, 36),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.5 })
+    );
+    floorShadow.rotation.x = -Math.PI / 2;
+    floorShadow.position.set(0, FLOOR_Y - 0.01, 0);
+    scene.add(floorShadow);
+
+    const plushBody = new THREE.Group();
+    plushRoot.add(plushBody);
+
+    let currentTexture = null;
+    let plushAspect = 1;
+    let currentPath = DEFAULT;
+    const PLUSH_HEIGHT = 2.45;
+    const LAYERS = 10;
+    const DEPTH = 0.22;
+
+    function getPlushVariant(path) {
+      const name = (path || '').toLowerCase();
+      if (name.includes('rukia')) return 'rukia';
+      if (name.includes('bambietta')) return 'bambietta';
+      if (name.includes('shadow')) return 'shadow';
+      return 'default';
+    }
+
+    function applyFreezeTint(frozen) {
+      plushBody.children.forEach((mesh, i) => {
+        const t = i / Math.max(1, LAYERS - 1);
+        const shade = frozen ? 1.0 : (i === LAYERS - 1 ? 1.0 : (i === 0 ? 0.65 : 0.45 + t * 0.35));
+        if (frozen) {
+          mesh.material.color.setRGB(0.68, 0.92, 1.0);
+          mesh.material.roughness = 0.12;
+          mesh.material.metalness = 0.25;
+        } else {
+          mesh.material.color.setRGB(shade, shade * 0.96, shade);
+          mesh.material.roughness = 0.45;
+          mesh.material.metalness = 0.05;
+        }
+      });
+    }
+
+    function buildPlush3D(texture) {
+      while (plushBody.children.length) {
+        const child = plushBody.children[0];
+        child.geometry?.dispose();
+        child.material?.dispose();
+        plushBody.remove(child);
+      }
+
+      currentTexture = texture;
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const img = texture.image;
+      plushAspect = (img && img.naturalWidth && img.naturalHeight)
+        ? img.naturalWidth / img.naturalHeight
+        : 0.85;
+
+      const w = PLUSH_HEIGHT * plushAspect;
+      const h = PLUSH_HEIGHT;
+      const planeGeo = new THREE.PlaneGeometry(w, h);
+
+      for (let i = 0; i < LAYERS; i++) {
+        const t = i / (LAYERS - 1);
+        const z = (t - 0.5) * DEPTH;
+        const shade = i === LAYERS - 1 ? 1.0 : (i === 0 ? 0.65 : 0.45 + t * 0.35);
+
+        const mat = new THREE.MeshStandardMaterial({
+          map: texture,
+          transparent: true,
+          alphaTest: 0.15,
+          roughness: 0.45,
+          metalness: 0.05,
+          color: new THREE.Color(shade, shade * 0.96, shade)
+        });
+
+        const layerMesh = new THREE.Mesh(planeGeo, mat);
+        layerMesh.position.z = z;
+        plushBody.add(layerMesh);
+      }
+    }
+
+    /* --- VFX 3D D'EXPLOSION --- */
+    const explosionGroup = new THREE.Group();
+    scene.add(explosionGroup);
+    let particles3D = [];
+    let shockRings = [];
+
+    function addShockRing(colorHex, delayLife = 0.65, maxScale = 9.5) {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.18, 0.36, 48),
+        new THREE.MeshBasicMaterial({
+          color: colorHex,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.92
+        })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(0, FLOOR_Y + 0.02, 0);
+      ring.userData = { life: delayLife, maxLife: delayLife, maxScale };
+      explosionGroup.add(ring);
+      shockRings.push(ring);
+    }
+
+    function spawnExplosion3D() {
+      clearExplosion();
+      if (reduce.matches || !currentTexture) return;
+
+      const variant = getPlushVariant(currentPath);
+      const w = PLUSH_HEIGHT * plushAspect;
+      const h = PLUSH_HEIGHT;
+      const cols = 8;
+      const rows = 10;
+      const cellW = w / cols;
+      const cellH = h / rows;
+
+      if (variant === 'rukia') {
+        /* Rukia : se gèle et se casse comme du verre */
+        vfxLight.color.setHex(0x7dd3fc);
+        vfxLight.intensity = 3.5;
+        addShockRing(0xbae6fd, 0.7, 8.5);
+
+        const shardGeo = new THREE.OctahedronGeometry(0.16, 0);
+        for (let i = 0; i < 85; i++) {
+          const isGlass = i % 3 !== 0;
+          const glassMat = new THREE.MeshPhysicalMaterial({
+            color: i % 2 === 0 ? 0xe0f2fe : 0x7dd3fc,
+            roughness: 0.08,
+            metalness: 0.1,
+            transmission: 0.65,
+            transparent: true,
+            opacity: 0.88
+          });
+          let mesh;
+          if (isGlass) {
+            mesh = new THREE.Mesh(shardGeo, glassMat);
+            const angle = Math.random() * Math.PI * 2;
+            const spd = 2.2 + Math.random() * 5.2;
+            mesh.position.set(
+              (Math.random() - 0.5) * w * 0.8,
+              plushRoot.position.y + (Math.random() - 0.5) * h * 0.8,
+              (Math.random() - 0.5) * 0.4
+            );
+            mesh.scale.set(1.4, 0.35, 0.9);
+            mesh.userData = {
+              vx: Math.cos(angle) * spd,
+              vy: 1.5 + Math.random() * 4.2,
+              vz: Math.sin(angle) * spd,
+              rx: (Math.random() - 0.5) * 18,
+              ry: (Math.random() - 0.5) * 18,
+              rz: (Math.random() - 0.5) * 18,
+              life: 1.7 + Math.random() * 0.6,
+              bounce: 0.35,
+              gravity: 15.5
+            };
+          } else {
+            const c = i % cols;
+            const r = Math.floor(i / cols) % rows;
+            const tex = currentTexture.clone();
+            tex.needsUpdate = true;
+            tex.repeat.set(1 / cols, 1 / rows);
+            tex.offset.set(c / cols, r / rows);
+            mesh = new THREE.Mesh(
+              new THREE.BoxGeometry(cellW * 0.9, cellH * 0.9, DEPTH * 0.8),
+              new THREE.MeshStandardMaterial({ map: tex, color: 0xbae6fd, transparent: true, alphaTest: 0.1 })
+            );
+            mesh.position.set(
+              ((c + 0.5) / cols - 0.5) * w,
+              plushRoot.position.y + ((r + 0.5) / rows - 0.5) * h,
+              0
+            );
+            mesh.userData = {
+              vx: (((c + 0.5) / cols) - 0.5) * 6,
+              vy: 2.0 + Math.random() * 3.5,
+              vz: (Math.random() - 0.5) * 4,
+              rx: (Math.random() - 0.5) * 12,
+              ry: (Math.random() - 0.5) * 12,
+              rz: (Math.random() - 0.5) * 12,
+              life: 1.6 + Math.random() * 0.5,
+              bounce: 0.3,
+              gravity: 15.0
+            };
+          }
+          explosionGroup.add(mesh);
+          particles3D.push(mesh);
+        }
+        return;
+      }
+
+      if (variant === 'bambietta') {
+        /* Bambietta Basterbine : explosion bleu / rouge */
+        vfxLight.color.setHex(0xff2a55);
+        vfxLight.intensity = 4.0;
+        addShockRing(0x38bdf8, 0.65, 10.5);
+        addShockRing(0xff2a55, 0.75, 8.0);
+
+        const palette = [0x2563eb, 0x38bdf8, 0xef4444, 0xff2a55];
+        for (let i = 0; i < 95; i++) {
+          const colHex = palette[i % palette.length];
+          const mat = new THREE.MeshStandardMaterial({
+            color: colHex,
+            emissive: colHex,
+            emissiveIntensity: 0.35,
+            roughness: 0.25
+          });
+          const geo = i % 2 === 0
+            ? new THREE.OctahedronGeometry(0.13 + Math.random() * 0.08, 0)
+            : new THREE.BoxGeometry(0.14, 0.14, 0.14);
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.copy(plushRoot.position);
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.random() * Math.PI;
+          const spd = 3.5 + Math.random() * 5.8;
+          mesh.userData = {
+            vx: Math.sin(phi) * Math.cos(theta) * spd,
+            vy: Math.abs(Math.cos(phi)) * spd + 2.2,
+            vz: Math.sin(phi) * Math.sin(theta) * spd,
+            rx: (Math.random() - 0.5) * 16,
+            ry: (Math.random() - 0.5) * 16,
+            rz: (Math.random() - 0.5) * 16,
+            life: 1.6 + Math.random() * 0.6,
+            bounce: 0.5,
+            gravity: 14.0
+          };
+          explosionGroup.add(mesh);
+          particles3D.push(mesh);
+        }
+        return;
+      }
+
+      if (variant === 'shadow') {
+        /* Shadow : explosion en violet */
+        vfxLight.color.setHex(0x8b5cf6);
+        vfxLight.intensity = 4.0;
+        addShockRing(0xa855f7, 0.7, 10.0);
+        addShockRing(0x6d28d9, 0.8, 7.5);
+
+        const violetPalette = [0x7c3aed, 0x8b5cf6, 0xa855f7, 0xc084fc];
+        for (let i = 0; i < 95; i++) {
+          const colHex = violetPalette[i % violetPalette.length];
+          const mat = new THREE.MeshStandardMaterial({
+            color: colHex,
+            emissive: colHex,
+            emissiveIntensity: 0.38,
+            roughness: 0.22
+          });
+          const geo = i % 3 === 0
+            ? new THREE.TetrahedronGeometry(0.16, 0)
+            : new THREE.BoxGeometry(0.14, 0.14, 0.14);
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.copy(plushRoot.position);
+          const angle = (Math.PI * 2 * i) / 95 + (Math.random() - 0.5) * 0.3;
+          const spd = 3.0 + Math.random() * 5.5;
+          mesh.userData = {
+            vx: Math.cos(angle) * spd,
+            vy: 2.0 + Math.random() * 5.0,
+            vz: Math.sin(angle) * spd,
+            rx: (Math.random() - 0.5) * 15,
+            ry: (Math.random() - 0.5) * 15,
+            rz: (Math.random() - 0.5) * 15,
+            life: 1.7 + Math.random() * 0.6,
+            bounce: 0.48,
+            gravity: 14.0
+          };
+          explosionGroup.add(mesh);
+          particles3D.push(mesh);
+        }
+        return;
+      }
+
+      /* Explosion 3D par défaut */
+      vfxLight.color.setHex(0x10b981);
+      vfxLight.intensity = 3.0;
+      addShockRing(0x10b981, 0.65, 9.5);
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const tex = currentTexture.clone();
+          tex.needsUpdate = true;
+          tex.repeat.set(1 / cols, 1 / rows);
+          tex.offset.set(col / cols, row / rows);
+
+          const geo = new THREE.BoxGeometry(cellW * 0.92, cellH * 0.92, DEPTH * 0.95);
+          const sideMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.35 });
+          const faceMat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.1 });
+          const mesh = new THREE.Mesh(geo, [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]);
+
+          const nx = (col + 0.5) / cols - 0.5;
+          const ny = (row + 0.5) / rows - 0.5;
+          mesh.position.set(
+            plushRoot.position.x + nx * w,
+            plushRoot.position.y + ny * h,
+            (Math.random() - 0.5) * 0.25
+          );
+          mesh.userData = {
+            vx: nx * 6.5 + (Math.random() - 0.5) * 2.5,
+            vy: ny * 5.0 + 2.6 + Math.random() * 2.2,
+            vz: (Math.random() - 0.25) * 5.2,
+            rx: (Math.random() - 0.5) * 14,
+            ry: (Math.random() - 0.5) * 14,
+            rz: (Math.random() - 0.5) * 14,
+            life: 1.7 + Math.random() * 0.6,
+            bounce: 0.5,
+            gravity: 14.5
+          };
+          explosionGroup.add(mesh);
+          particles3D.push(mesh);
+        }
+      }
+    }
+
+    function clearExplosion() {
+      particles3D.forEach(m => {
+        m.geometry?.dispose();
+        if (Array.isArray(m.material)) m.material.forEach(mat => mat.dispose());
+        else m.material?.dispose();
+        explosionGroup.remove(m);
+      });
+      particles3D = [];
+
+      shockRings.forEach(r => {
+        r.geometry?.dispose();
+        r.material?.dispose();
+        explosionGroup.remove(r);
+      });
+      shockRings = [];
+      vfxLight.color.setHex(0x10b981);
+      vfxLight.intensity = 1.8;
+    }
+
+    /* --- INTERACTIONS --- */
+    let clicks = [], gone = false, returnTimer = null, loadVersion = 0;
+    let pointer = { x: 0, y: 0 };
+    let squashTime = 0, popTime = 0, shakeTime = 0;
+
+    window.addEventListener('pointermove', (e) => {
+      mouseScreen.x = e.clientX;
+      mouseScreen.y = e.clientY;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    }, { passive: true });
+
+    function triggerClick() {
+      if (gone || !currentTexture) return;
+      const now = performance.now();
+      clicks = clicks.filter(t => now - t < WINDOW_MS);
+      clicks.push(now);
+
+      if (clicks.length >= LIMIT) {
+        explode();
+      } else {
+        sound('squeak');
+        squashTime = 0.42;
+        if (getPlushVariant(currentPath) === 'rukia' && clicks.length >= LIMIT - 2) {
+          applyFreezeTint(true);
+        }
+      }
+    }
+
+    plushBtn.addEventListener('click', triggerClick);
+
+    function explode() {
+      gone = true;
+      clicks = [];
+      plushBtn.disabled = true;
+      plushBody.visible = false;
+      pedestalRing.scale.setScalar(0.35);
+      floorShadow.scale.setScalar(0.35);
+      sound('boom');
+      shakeTime = 0.4;
+      spawnExplosion3D();
+
+      returnTimer = setTimeout(() => {
+        returnTimer = null;
+        gone = false;
+        clicks = [];
+        plushBtn.disabled = false;
+        plushBody.visible = true;
+        applyFreezeTint(false);
+        pedestalRing.scale.setScalar(1);
+        floorShadow.scale.setScalar(1);
+        sound('pop');
+        popTime = 0.48;
+      }, RESPAWN_MS);
+    }
+
+    function reset() {
+      clearTimeout(returnTimer);
+      returnTimer = null;
+      clearExplosion();
+      clicks = [];
+      gone = false;
+      squashTime = 0;
+      popTime = 0;
+      plushBtn.disabled = false;
+      plushBody.visible = true;
+      applyFreezeTint(false);
+      plushBody.scale.set(1, 1, 1);
+      pedestalRing.scale.setScalar(1);
+      floorShadow.scale.setScalar(1);
+    }
+
+    /* --- BOUCLE D'ANIMATION --- */
+    let prevTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - prevTime) / 1000, 0.033);
+      prevTime = now;
+      const elapsed = now * 0.001;
+
+      /* Constellation Azot */
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      const meshRgb = getComputedStyle(document.documentElement).getPropertyValue('--mesh-rgb').trim() || '255, 255, 255';
+      for (let i = 0; i < stars.length; i++) {
+        const p = stars[i];
+        if (!reduce.matches) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > cCanvas.width) p.vx *= -1;
+          if (p.y < 0 || p.y > cCanvas.height) p.vy *= -1;
+        }
+        cCtx.fillStyle = `rgba(${meshRgb}, 0.45)`;
+        cCtx.beginPath();
+        cCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        cCtx.fill();
+
+        for (let j = i + 1; j < stars.length; j++) {
+          const q = stars[j];
+          const dist = Math.hypot(p.x - q.x, p.y - q.y);
+          if (dist < 130) {
+            cCtx.strokeStyle = `rgba(${meshRgb}, ${0.14 * (1 - dist / 130)})`;
+            cCtx.lineWidth = 1;
+            cCtx.beginPath();
+            cCtx.moveTo(p.x, p.y);
+            cCtx.lineTo(q.x, q.y);
+            cCtx.stroke();
+          }
+        }
+
+        const md = Math.hypot(p.x - mouseScreen.x, p.y - mouseScreen.y);
+        if (md < 160) {
+          cCtx.strokeStyle = `rgba(16, 185, 129, ${0.35 * (1 - md / 160)})`;
+          cCtx.lineWidth = 1.1;
+          cCtx.beginPath();
+          cCtx.moveTo(p.x, p.y);
+          cCtx.lineTo(mouseScreen.x, mouseScreen.y);
+          cCtx.stroke();
+        }
+      }
+
+      /* Caméra 3D */
+      const targetCamX = reduce.matches ? 0 : pointer.x * 0.35;
+      const targetCamY = reduce.matches ? 0.2 : 0.2 + pointer.y * 0.22;
+      camera.position.x += (targetCamX - camera.position.x) * 4 * dt;
+      camera.position.y += (targetCamY - camera.position.y) * 4 * dt;
+
+      if (shakeTime > 0 && !reduce.matches) {
+        shakeTime = Math.max(0, shakeTime - dt);
+        const mag = (shakeTime / 0.4) * 0.16;
+        camera.position.x += (Math.random() - 0.5) * mag;
+        camera.position.y += (Math.random() - 0.5) * mag;
+      }
+      camera.lookAt(0, -0.1, 0);
+
+      /* Peluche 3D */
+      if (plushBody.visible) {
+        plushRoot.position.y = -0.22 + (reduce.matches ? 0 : Math.sin(elapsed * 2.2) * 0.07);
+        const targetRotY = reduce.matches ? 0 : pointer.x * 0.48;
+        const targetRotX = reduce.matches ? 0 : -pointer.y * 0.32;
+        plushRoot.rotation.y += (targetRotY - plushRoot.rotation.y) * 7 * dt;
+        plushRoot.rotation.x += (targetRotX - plushRoot.rotation.x) * 7 * dt;
+
+        if (squashTime > 0 && !reduce.matches) {
+          squashTime = Math.max(0, squashTime - dt);
+          const p = 1 - squashTime / 0.42;
+          const wave = Math.sin(p * Math.PI * 2.5) * Math.exp(-p * 3.5);
+          plushBody.scale.set(1 + wave * 0.28, 1 - wave * 0.26, 1 + wave * 0.28);
+          plushBody.rotation.z = wave * 0.22;
+        } else if (popTime > 0 && !reduce.matches) {
+          popTime = Math.max(0, popTime - dt);
+          const p = 1 - popTime / 0.48;
+          const overshoot = 1 - Math.cos(p * Math.PI * 2.5) * Math.exp(-p * 4.5);
+          plushBody.scale.setScalar(Math.max(0.01, overshoot));
+          plushBody.rotation.y = (1 - p) * Math.PI * 2;
+        } else {
+          plushBody.scale.lerp(new THREE.Vector3(1, 1, 1), 10 * dt);
+          plushBody.rotation.z *= 0.85;
+          plushBody.rotation.y *= 0.85;
+        }
+      }
+
+      /* Particules VFX 3D */
+      for (let i = particles3D.length - 1; i >= 0; i--) {
+        const m = particles3D[i];
+        const d = m.userData;
+        d.life -= dt;
+        if (d.life <= 0) {
+          m.geometry?.dispose();
+          if (Array.isArray(m.material)) m.material.forEach(mat => mat.dispose());
+          else m.material?.dispose();
+          explosionGroup.remove(m);
+          particles3D.splice(i, 1);
+          continue;
+        }
+
+        d.vy -= d.gravity * dt;
+        m.position.x += d.vx * dt;
+        m.position.y += d.vy * dt;
+        m.position.z += d.vz * dt;
+
+        if (m.position.y < FLOOR_Y + 0.08 && d.vy < 0) {
+          m.position.y = FLOOR_Y + 0.08;
+          d.vy = -d.vy * d.bounce;
+          d.vx *= 0.78;
+          d.vz *= 0.78;
+        }
+
+        m.rotation.x += d.rx * dt;
+        m.rotation.y += d.ry * dt;
+        m.rotation.z += d.rz * dt;
+
+        if (d.life < 0.45) {
+          m.scale.multiplyScalar(0.95);
+        }
+      }
+
+      /* Ondes de choc 3D */
+      for (let i = shockRings.length - 1; i >= 0; i--) {
+        const r = shockRings[i];
+        const d = r.userData;
+        d.life -= dt;
+        if (d.life <= 0) {
+          r.geometry?.dispose();
+          r.material?.dispose();
+          explosionGroup.remove(r);
+          shockRings.splice(i, 1);
+        } else {
+          const p = 1 - d.life / d.maxLife;
+          r.scale.setScalar(1 + p * d.maxScale);
+          r.material.opacity = (1 - p) * 0.9;
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    /* --- REDIMENSIONNEMENT --- */
+    window.addEventListener('resize', () => {
+      initStars();
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    /* --- CHARGEMENT DES PELUCHES --- */
+    const texLoader = new THREE.TextureLoader();
+
+    function label(path) {
+      return path.split('/').pop().replace(/\.[^.]+$/, '');
+    }
+
+    function imageURL(path) {
+      return path.split('/').map(encodeURIComponent).join('/');
+    }
+
+    function loadPlushTexture(url) {
+      return new Promise((resolve, reject) => {
+        texLoader.load(url, resolve, undefined, reject);
+      });
+    }
+
+    async function change(path) {
+      const version = ++loadVersion;
+      status.textContent = '';
+      try {
+        const tex = await loadPlushTexture(imageURL(path));
+        if (version !== loadVersion) {
+          tex.dispose();
+          return;
+        }
+        reset();
+        buildPlush3D(tex);
+        currentPath = path;
+        plushBtn.setAttribute('aria-label', 'Presser ' + label(path) + ' pour faire pouic');
+      } catch (e) {
+        if (version !== loadVersion) return;
+        picker.value = currentPath;
+        status.textContent = 'Image introuvable : ' + path;
+      }
+    }
+
+    change(DEFAULT);
+    picker.addEventListener('change', () => change(picker.value));
+
+    (async () => {
+      try {
+        const response = await fetch('peluches.json', { cache: 'no-store' });
+        if (!response.ok) throw Error();
+        const list = await response.json();
+        if (
+          !Array.isArray(list) ||
+          !list.length ||
+          !list.every(
+            p =>
+              typeof p === 'string' &&
+              p.startsWith('assets/peluches/') &&
+              !p.includes('..') &&
+              /\.(png|webp|jpe?g|avif)$/i.test(p)
+          )
+        ) {
+          throw Error();
+        }
+        const paths = [...new Set([DEFAULT, ...list])];
+        picker.replaceChildren(
+          ...paths.map(path => {
+            const o = document.createElement('option');
+            o.value = path;
+            o.textContent = label(path);
+            return o;
+          })
+        );
+        picker.value = DEFAULT;
+        picker.disabled = false;
+      } catch (e) {
+        status.textContent = 'Impossible de charger peluches.json.';
+      }
+    })();
+  </script>
+</body>
+</html>
