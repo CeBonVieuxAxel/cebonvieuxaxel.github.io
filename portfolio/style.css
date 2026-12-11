@@ -141,7 +141,7 @@ body {
   left: 0;
   height: 2.5px;
   width: 0%;
-  background: linear-gradient(90deg, var(--badge-ok), var(--site-accent));
+  background: var(--badge-ok);
   box-shadow: 0 0 12px var(--badge-ok);
   z-index: 60;
 }
@@ -246,7 +246,7 @@ main, footer { position: relative; z-index: 2; }
   display: block;
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, var(--badge-ok), var(--site-accent));
+  background: var(--badge-ok);
   transform-origin: left;
   transform: scaleX(var(--p, 0.04));
 }
