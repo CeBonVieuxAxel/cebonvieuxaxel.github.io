@@ -158,8 +158,8 @@
     en: ['Azot Browser', 'Undercover E2E', 'HTML & Web', 'Virtualization', 'Networking', 'Cybersecurity', 'AI & Local LLMs', 'BTS SIO SLAM']
   };
   var roleWords = {
-    fr: ['développement web', 'cybersécurité', 'réseaux', 'IA en local', 'support informatique'],
-    en: ['web development', 'cybersecurity', 'networking', 'local AI', 'IT support']
+  fr: ['le développement web', 'la cybersécurité', 'les réseaux', "l'IA en local", 'le support informatique'],
+  en: ['web development', 'cybersecurity', 'networking', 'local AI', 'IT support']
   };
   var currentLang = 'fr';
   var roles = roleWords[currentLang];
@@ -201,11 +201,8 @@
   });
 
   /* ==========================================================================
-     3. TICKER, BARRES DE COMPÉTENCES & RÉVÉLATIONS AU SCROLL
+     3. BARRES DE COMPÉTENCES & RÉVÉLATIONS AU SCROLL. Supression du ticker inutile
      ========================================================================== */
-  var track = document.getElementById('track');
-  var tickerHTML = tickerWords.fr.map(function (w) { return '<span>' + w + '</span>'; }).join('');
-  track.innerHTML = tickerHTML + tickerHTML;
 
   document.querySelectorAll('.pips').forEach(function (p) {
     var n = +p.dataset.n, s = '';
