@@ -45,7 +45,6 @@
      2. TRADUCTION FR / EN (AVEC AZOT BROWSER INTÉGRÉ)
      ========================================================================== */
   var translations = {
-    "NIV 1 · Accueil": "LVL 1 · Home",
     "Profil": "Profile",
     "Parcours": "Journey",
     "Projets": "Projects",
@@ -64,7 +63,6 @@
     "Diplôme": "Degree",
     "Mention bien · 2026": "With honors · 2026",
     "0 Télémétrie · 100% Local": "0 Telemetry · 100% Local",
-    "02 · Niveau 2": "02 · Level 2",
     "À propos de moi": "About me",
     "Je prépare un BTS SIO option SLAM (Solutions Logicielles et Applications Métiers) au lycée Robert Schuman à Metz. Cette option forme au développement d'applications, du site web à l'application métier.": "I'm studying for a BTS SIO, specializing in SLAM (Software Solutions and Business Applications) at Lycée Robert Schuman in Metz. This course focuses on application development, from websites to business software.",
     "Avant cela, un bac CIEL (Cybersécurité, Informatique et réseaux ÉLectroniques) obtenu avec mention bien m'a donné de solides bases en réseaux et en sécurité.": "Before that, I earned a CIEL high-school diploma (Cybersecurity, IT and Electronic Networks) with honors, giving me a solid foundation in networking and security.",
@@ -80,7 +78,6 @@
     "CIEL, mention bien": "CIEL, with honors",
     "Quête en cours": "Current quest",
     "Projets phares": "Featured projects",
-    "03 · Niveau 3": "03 · Level 3",
     "Mon parcours": "My journey",
     "SEPT. 2022 → JUILLET 2026": "SEP 2022 → JUL 2026",
     "Bac CIEL": "CIEL diploma",
@@ -97,7 +94,6 @@
     "SEPT. 2026 → JUILLET 2028 · EN COURS": "SEP 2026 → JUL 2028 · IN PROGRESS",
     "Services informatiques aux organisations, option Solutions Logicielles et Applications Métiers. Développement, bases de données et applications web.": "IT Services for Organizations, specializing in Software Solutions and Business Applications. Development, databases and web applications.",
     "En cours": "In progress",
-    "04 · Niveau 4": "04 · Level 4",
     "Mon inventaire": "My skill set",
     "Applications web": "Web applications",
     "HTML et création d'applications web en ligne.": "HTML and building web applications for the web.",
@@ -110,7 +106,6 @@
     "IA et LLM locaux": "AI & local LLMs",
     "Utilisation de modèles de langage locaux en situation réelle.": "Using local language models in real-world situations.",
     "Pratiqué au quotidien pendant mon stage à la clinique.": "Used daily during my clinic internship.",
-    "05 · Niveau 5": "05 · Level 5",
     "Mes projets": "My projects",
     "Un navigateur web minimaliste et souverain conçu pour réduire drastiquement l'empreinte mémoire (74,9 Mo en hibernation extrême) sans aucune télémétrie. Intègre un coffre-fort chiffré AES-256-GCM (Azot Vault), la vue scindée, un bloqueur natif et l'hébergement HTTPS en un clic.": "A minimalist, sovereign web browser engineered to drastically cut memory usage (74.9 MB in extreme hibernation) with zero telemetry. Includes an AES-256-GCM encrypted vault (Azot Vault), split view, native tracker blocker, and one-click HTTPS hosting.",
     "74,9 Mo RAM": "74.9 MB RAM",
@@ -130,7 +125,6 @@
     "Voir dans le parcours ↓": "See my journey ↓",
     "Mes autres projets sont présentés sur mon profil LinkedIn, dans la rubrique Projets.": "More of my projects are featured in the Projects section of my LinkedIn profile.",
     "Voir sur LinkedIn ↗": "View on LinkedIn ↗",
-    "06 · Niveau 6": "06 · Level 6",
     "Mes diplômes": "My qualifications",
     "Obtenu · juillet 2026": "Awarded · July 2026",
     "Cybersécurité, informatique et réseaux électroniques.": "Cybersecurity, IT and electronic networks.",
@@ -140,7 +134,6 @@
     "Services informatiques aux organisations, option Solutions Logicielles et Applications Métiers.": "IT Services for Organizations, specializing in Software Solutions and Business Applications.",
     "Lycée Robert Schuman, Metz.": "Lycée Robert Schuman, Metz.",
     "Clique pour encourager": "Click to cheer",
-    "07 · Niveau final": "07 · Final level",
     "On discute ?": "Let's talk!",
     "Stage, alternance ou simple question, écris-moi. Je réponds avec plaisir.": "Looking for an internship, an apprenticeship, or just have a question? Get in touch — I'll be happy to hear from you.",
     "Copier l'adresse": "Copy email",
@@ -244,8 +237,7 @@
   }
 
   /* Barre de progression Azot + HUD Niveau */
-  var xp = document.getElementById('xp');
-  var topBar = document.getElementById('scroll-progress-bar');
+  var xp = document.getElementById('xp');  
   var lvl = document.getElementById('lvl');
   var secs = [].slice.call(document.querySelectorAll('section[data-lvl]'));
   var path = document.getElementById('path');
@@ -257,8 +249,7 @@
     var y = window.scrollY || 0;
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-    if (xp) xp.style.setProperty('--p', Math.max(p, 0.04));
-    if (topBar) topBar.style.width = (p * 100) + '%';
+    if (xp) xp.style.setProperty('--p', Math.max(p, 0.04));    
 
     var mid = y + window.innerHeight * 0.4;
     var cur = secs[0];
